@@ -28,6 +28,23 @@ const SORT_OPTION_KEYS: Record<string, string> = {
   title_desc: 'library_sort_title_desc',
 };
 
+const WATCHED_SORT_OPTION_KEYS: Record<string, string> = {
+  recently_watched: 'library_sort_watched_desc',
+  oldest_watched: 'library_sort_watched_asc',
+  title_asc: 'library_sort_title_asc',
+};
+
+/** Mirrors `libraryWatchedSortLabel` (Library > Watched sort chip). */
+export function watchedSortOptionLabel(t: Translate, option: string): string {
+  const key = WATCHED_SORT_OPTION_KEYS[option];
+  return key ? t(key) : option;
+}
+
+/** Title for a Watched row and its full-screen list ("watched:movie" / "watched:series"). */
+export function watchedRowTitle(t: Translate, key: string): string {
+  return t(key === 'watched:series' ? 'media_series' : 'media_movies');
+}
+
 /** Mirrors `librarySortOptionLabel`. */
 export function sortOptionLabel(t: Translate, option: string): string {
   const key = SORT_OPTION_KEYS[option];

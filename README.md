@@ -26,6 +26,7 @@ Nuvio Desktop is a media client for browsing metadata, managing collections and 
 
 ## What's different from upstream
 
+- New Watched tab in the Library, between Saved and Cloud: everything you've watched, saved to your library or not, in a Movies row and a Series row (one card per show), each with the watched tick. Sort by Recently Watched, Oldest Watched or Title A–Z, and open a row's arrow to see all of it. Same as the mobile app.
 - New Data Saver (Settings → Data Saver, or Playback): one switch that auto-picks a good-sized stream for each resolution, opens the streams list in Data Saver mode with its own rules, and stops trailers playing on their own. The Download filter now offers Low, Balanced, High or Custom limits per resolution, from 3 to 20 GB. Same as the mobile app.
 - Use a game controller to browse the app and control the player: the D-pad moves between items, A selects, B goes back, LB/RB switch tabs or seasons, and a hint bar shows what each button does (with PlayStation symbols when you use a PlayStation controller).
 - Rate movies, shows and episodes from their details page, saved to Simkl or MDBList (choose under Settings → Tracking → Ratings). Continue Watching shows "New Episode" and "New Season" when something new has aired, and can open the title page instead of the stream (Settings → Continue Watching → On Select). Hover Preview settings are back under Appearance.

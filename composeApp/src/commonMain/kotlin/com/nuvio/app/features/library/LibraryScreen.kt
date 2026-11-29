@@ -94,6 +94,7 @@ import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.tracking.TrackingRefreshIntent
 import com.nuvio.app.features.watched.WatchedRepository
+import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.features.watching.application.WatchingState
 import com.nuvio.app.core.poster.CustomPosterScreen
 import com.nuvio.app.core.poster.CustomPosterUrlRepository
@@ -112,6 +113,7 @@ fun LibraryScreen(
     onPosterClick: ((LibraryItem) -> Unit)? = null,
     onPosterLongClick: ((LibraryItem, LibrarySection) -> Unit)? = null,
     onSectionViewAllClick: ((LibrarySection, LibrarySortOption) -> Unit)? = null,
+    onWatchedViewAllClick: ((contentType: String, LibraryWatchedSortOption) -> Unit)? = null,
     onCloudFilePlay: ((CloudLibraryItem, CloudLibraryFile) -> Unit)? = null,
     onConnectCloudClick: (() -> Unit)? = null,
     onCatalogClick: ((HomeCatalogSection) -> Unit)? = null,
@@ -142,6 +144,10 @@ fun LibraryScreen(
         WatchedRepository.uiState
     }.collectAsStateWithLifecycle()
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
+    val watchProgressUiState by remember {
+        WatchProgressRepository.ensureLoaded()
+        WatchProgressRepository.uiState
+    }.collectAsStateWithLifecycle()
     val displaySettings by remember {
         LibraryDisplaySettingsRepository.ensureLoaded()
         LibraryDisplaySettingsRepository.uiState
@@ -244,6 +250,21 @@ fun LibraryScreen(
                 entries = emptyList(),
             )
         }
+    }
+    val watchedRows = remember(
+        sourceMode,
+        watchedUiState.items,
+        watchProgressUiState.entries,
+        uiState.sections,
+        displaySettings.watchedSortOption,
+    ) {
+        if (sourceMode != LibraryViewMode.Watched) return@remember LibraryWatchedRows(emptyList(), emptyList())
+        buildLibraryWatchedRows(
+            watchedItems = watchedUiState.items,
+            progressEntries = watchProgressUiState.entries,
+            libraryItems = uiState.sections.flatMap { it.items },
+            sortOption = displaySettings.watchedSortOption,
+        )
     }
     val retryLibraryLoad: () -> Unit = {
         NetworkStatusRepository.requestRefresh(force = true)
@@ -446,6 +467,32 @@ fun LibraryScreen(
                     onRefresh = { CloudLibraryRepository.refresh() },
                     onConnectCloudClick = onConnectCloudClick,
                 )
+            } else if (sourceMode == LibraryViewMode.Watched) {
+                when {
+                    !watchedUiState.isLoaded -> {
+                        libraryWatchedSkeletonItems()
+                    }
+                    watchedRows.isEmpty -> {
+                        item(key = "library-watched-empty") {
+                            HomeEmptyStateCard(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                title = stringResource(Res.string.library_watched_empty_title),
+                                message = stringResource(Res.string.library_watched_empty_message),
+                            )
+                        }
+                    }
+                    else -> libraryWatchedRows(
+                        rows = watchedRows,
+                        sortOption = displaySettings.watchedSortOption,
+                        onSortSelected = LibraryDisplaySettingsRepository::setWatchedSortOption,
+                        posterPattern = effectivePosterPattern,
+                        onClick = onPreviewClick,
+                        onLongClick = onPreviewLongClick,
+                        onViewAllClick = onWatchedViewAllClick?.let { callback ->
+                            { contentType -> callback(contentType, displaySettings.watchedSortOption) }
+                        },
+                    )
+                }
             } else if (sourceMode == LibraryViewMode.Servers) {
                 serverLibraryContent(
                     shelves = serverShelves,
@@ -779,6 +826,11 @@ private fun LibrarySourceSwitch(
             label = stringResource(Res.string.library_source_saved),
             selected = selectedMode == LibraryViewMode.Saved,
             onClick = { onModeSelected(LibraryViewMode.Saved) },
+        )
+        LibraryChip(
+            label = stringResource(Res.string.library_source_watched),
+            selected = selectedMode == LibraryViewMode.Watched,
+            onClick = { onModeSelected(LibraryViewMode.Watched) },
         )
         LibraryChip(
             label = stringResource(Res.string.library_source_cloud),
@@ -1257,6 +1309,7 @@ private fun CloudLibrarySkeletonRow(
 
 private enum class LibraryViewMode {
     Saved,
+    Watched,
     Cloud,
     Servers,
 }

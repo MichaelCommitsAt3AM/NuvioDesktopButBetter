@@ -120,6 +120,7 @@ import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.library.LibrarySection
 import com.nuvio.app.features.library.rememberLibrarySectionTitleResolver
 import com.nuvio.app.features.library.LibrarySortOption
+import com.nuvio.app.features.library.LibraryWatchedSortOption
 import com.nuvio.app.features.library.LibrarySourceMode
 import com.nuvio.app.features.library.PendingTrackingMembershipRemoval
 import com.nuvio.app.features.library.TrackingMembershipRemovalConfirmationHost
@@ -1208,6 +1209,23 @@ internal fun MainAppContent(
             )
         }
 
+        val watchedMoviesTitle = stringResource(Res.string.media_movies)
+        val watchedSeriesTitle = stringResource(Res.string.media_series)
+        val watchedSubtitle = stringResource(Res.string.library_source_watched)
+        val onWatchedViewAllClick: (String, LibraryWatchedSortOption) -> Unit = { contentType, sortOption ->
+            val title = if (contentType == "movie") watchedMoviesTitle else watchedSeriesTitle
+            val launchId = CatalogLaunchStore.put(
+                CatalogLaunch(
+                    title = title,
+                    subtitle = watchedSubtitle,
+                    target = CatalogTarget.Watched(contentType = contentType, sortOption = sortOption),
+                ),
+            )
+            navController.navigate(
+                CatalogRoute(launchId = launchId, title = title, subtitle = watchedSubtitle),
+            )
+        }
+
         fun canPlayContinueWatching(item: ContinueWatchingItem): Boolean =
             item.isCloudLibraryContinueWatchingItem() || playbackAvailability.canPlay(
                 type = item.parentMetaType,
@@ -1546,6 +1564,7 @@ internal fun MainAppContent(
                                     )
                                 },
                                 onLibrarySectionViewAllClick = onLibrarySectionViewAllClick,
+                                onWatchedViewAllClick = onWatchedViewAllClick,
                                 onCloudFilePlay = { item, file ->
                                     coroutineScope.launch {
                                         val resumeItem = WatchProgressRepository

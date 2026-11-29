@@ -1158,7 +1158,9 @@
             "dataSaver.setShowUnknownSize",
             "dataSaver.reset",
             "downloads.filter.setDataUse",
-            "downloads.filter.setTierBitrateKbps"
+            "downloads.filter.setTierBitrateKbps",
+            "watched.snapshot",
+            "watched.setSort"
           ]
         },
         "params": {
@@ -1244,7 +1246,8 @@
             "streamSelection",
             "servers",
             "party",
-            "dataSaver"
+            "dataSaver",
+            "watched"
           ]
         },
         "epoch": {

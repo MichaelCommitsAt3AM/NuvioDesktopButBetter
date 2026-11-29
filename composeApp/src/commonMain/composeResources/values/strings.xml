@@ -2089,6 +2089,9 @@
     <string name="library_filter_watched">Watched</string>
     <string name="library_filter_year">Year</string>
     <string name="library_type_all">All</string>
+    <string name="library_source_watched">Watched</string>
+    <string name="library_watched_empty_title">Nothing watched yet</string>
+    <string name="library_watched_empty_message">Movies and series you watch will show up here.</string>
     <string name="library_watched_filter_all">All</string>
     <string name="library_watched_filter_watched">Watched</string>
     <string name="library_watched_filter_unwatched">Unwatched</string>
@@ -2100,6 +2103,8 @@
     <string name="library_sort_added_desc">Recently Added</string>
     <string name="library_sort_released_asc">Oldest Released</string>
     <string name="library_sort_released_desc">Recently Released</string>
+    <string name="library_sort_watched_asc">Oldest Watched</string>
+    <string name="library_sort_watched_desc">Recently Watched</string>
     <string name="library_sort_title_asc">Title A–Z</string>
     <string name="library_status_watching">Watching</string>
     <string name="library_status_plan_to_watch">Plan to Watch</string>

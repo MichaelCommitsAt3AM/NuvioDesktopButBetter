@@ -263,7 +263,7 @@ fun CatalogScreen(
                         key = { item -> item.lazyKey },
                     ) { keyedItem ->
                         val item = keyedItem.value
-                        val isWatched = WatchingState.isPosterWatched(
+                        val isWatched = target is CatalogTarget.Watched || WatchingState.isPosterWatched(
                             watchedKeys = watchedUiState.watchedKeys,
                             item = item,
                             fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,

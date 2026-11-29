@@ -5,6 +5,7 @@ import com.nuvio.app.features.catalog.CatalogRepository
 import com.nuvio.app.features.catalog.CatalogTarget
 import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.library.LibraryDisplaySettingsRepository
 import com.nuvio.app.features.search.DiscoverCatalogOption
 import com.nuvio.app.features.search.SearchHistoryRepository
 import com.nuvio.app.features.search.SearchRepository
@@ -122,7 +123,8 @@ object CatalogBridge {
     private fun openCatalog(params: JsonObject): JsonObject {
         val key = params.str("key")
         val source = params.str("source")
-        require(source == "home" || source == "search") { "source must be home or search" }
+        if (source == "watched") return openWatched(key, params.optionalStr("title"), params.optionalStr("subtitle"))
+        require(source == "home" || source == "search") { "source must be home, search or watched" }
         val section = when (source) {
             "home" -> HomeRepository.uiState.value.sections.firstOrNull { it.key == key }
             else -> SearchRepository.uiState.value.sections.firstOrNull { it.key == key }
@@ -135,6 +137,32 @@ object CatalogBridge {
             target = section.target,
         )
         CatalogRepository.load(section.target)
+        return catalogSnapshot()
+    }
+
+    /**
+     * A Library Watched-tab row opened full screen ("watched:movie" or "watched:series"),
+     * in the tab's current watched sort. The UI supplies the localized title/subtitle.
+     */
+    private fun openWatched(key: String, title: String?, subtitle: String?): JsonObject {
+        val contentType = when (key) {
+            "watched:movie" -> "movie"
+            "watched:series" -> "series"
+            else -> error("Catalog is no longer available")
+        }
+        LibraryDisplaySettingsRepository.ensureLoaded()
+        val target = CatalogTarget.Watched(
+            contentType = contentType,
+            sortOption = LibraryDisplaySettingsRepository.uiState.value.watchedSortOption,
+        )
+        activeCatalog = ActiveCatalog(
+            key = key,
+            source = "watched",
+            title = title ?: if (contentType == "movie") "Movies" else "Series",
+            subtitle = subtitle ?: "Watched",
+            target = target,
+        )
+        CatalogRepository.load(target)
         return catalogSnapshot()
     }
 

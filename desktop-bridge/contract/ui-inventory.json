@@ -1183,7 +1183,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt",
-      "sha256": "62868041c5e721fb617e4aa5abb9862c57ea2d1072e740c461e8c9f70873fda1",
+      "sha256": "571ccbaf37b9e17ea5d3ba82d5d4b1aa90b8ad30660c7567e5c9c60fde8cba69",
       "composables": [
         "CatalogScreen",
         "CatalogHeader",
@@ -2058,7 +2058,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt",
-      "sha256": "7a85ac711cc1c9c684d5c57546c88a8d3601d64fc98ed15707a4752ce1414488",
+      "sha256": "14e2956759323da7cd4578a94cdf6740cdbcb334aafa889cfa712bcce843f407",
       "composables": [
         "LibraryScreen",
         "CloudLibrarySearchField",
@@ -2103,6 +2103,7 @@
         "onValueChange",
         "onViewAllClick",
         "onWatchedFilterSelected",
+        "onWatchedViewAllClick",
         "onYearSelected"
       ],
       "referencedLabels": [
@@ -2154,11 +2155,14 @@
         "library_source_cloud",
         "library_source_saved",
         "library_source_servers",
+        "library_source_watched",
         "library_title",
         "library_trakt_empty_message",
         "library_trakt_empty_title",
         "library_trakt_load_failed",
-        "library_trakt_title"
+        "library_trakt_title",
+        "library_watched_empty_message",
+        "library_watched_empty_title"
       ]
     },
     {

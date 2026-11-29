@@ -79,6 +79,7 @@ enum BridgeTopic {
     Plugins,
     #[serde(rename = "libraryExtras")]
     LibraryExtras,
+    Watched,
     Cloud,
     #[serde(rename = "playbackSettings")]
     PlaybackSettings,

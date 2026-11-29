@@ -33,6 +33,7 @@ enum class LibraryWatchedFilter {
 data class LibraryDisplaySettingsUiState(
     val layoutMode: LibraryLayoutMode = LibraryLayoutMode.HORIZONTAL,
     val sortOption: LibrarySortOption = LibrarySortOption.DEFAULT,
+    val watchedSortOption: LibraryWatchedSortOption = LibraryWatchedSortOption.RECENTLY_WATCHED,
     val selectedSectionKey: String? = null,
     val selectedType: String? = null,
 )
@@ -68,6 +69,13 @@ object LibraryDisplaySettingsRepository {
         ensureLoaded()
         if (_uiState.value.sortOption == sortOption) return
         _uiState.value = _uiState.value.copy(sortOption = sortOption)
+        persist()
+    }
+
+    fun setWatchedSortOption(sortOption: LibraryWatchedSortOption) {
+        ensureLoaded()
+        if (_uiState.value.watchedSortOption == sortOption) return
+        _uiState.value = _uiState.value.copy(watchedSortOption = sortOption)
         persist()
     }
 
@@ -310,6 +318,7 @@ internal fun encodeLibraryDisplaySettings(state: LibraryDisplaySettingsUiState):
         StoredLibraryDisplaySettings(
             layoutMode = state.layoutMode.name,
             sortOption = state.sortOption.name,
+            watchedSortOption = state.watchedSortOption.name,
             selectedSectionKey = state.selectedSectionKey,
             selectedType = state.selectedType,
         ),
@@ -330,6 +339,9 @@ internal fun decodeLibraryDisplaySettings(payload: String?): LibraryDisplaySetti
         sortOption = stored?.sortOption
             ?.let { value -> LibrarySortOption.entries.firstOrNull { it.name == value } }
             ?: LibrarySortOption.DEFAULT,
+        watchedSortOption = stored?.watchedSortOption
+            ?.let { value -> LibraryWatchedSortOption.entries.firstOrNull { it.name == value } }
+            ?: LibraryWatchedSortOption.RECENTLY_WATCHED,
         selectedSectionKey = stored?.selectedSectionKey,
         selectedType = stored?.selectedType,
     )
@@ -369,6 +381,7 @@ internal val LibrarySourceMode.isRemoteTrackingSource: Boolean
 private data class StoredLibraryDisplaySettings(
     @SerialName("layout_mode") val layoutMode: String = LibraryLayoutMode.HORIZONTAL.name,
     @SerialName("sort_option") val sortOption: String = LibrarySortOption.DEFAULT.name,
+    @SerialName("watched_sort_option") val watchedSortOption: String = LibraryWatchedSortOption.RECENTLY_WATCHED.name,
     @SerialName("selected_section_key") val selectedSectionKey: String? = null,
     @SerialName("selected_type") val selectedType: String? = null,
 )

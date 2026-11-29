@@ -17,7 +17,8 @@ import './library.css';
 import type { AppearanceSnapshot } from '../settings/appearanceStore';
 import { projectLibraryItems } from './libraryProjection';
 import { projectLibraryVertical } from './libraryVertical';
-import { mediaTypeLabel, sortOptionLabel } from './libraryLabels';
+import { mediaTypeLabel, sortOptionLabel, watchedRowTitle, watchedSortOptionLabel } from './libraryLabels';
+import type { Media } from '../../generated/contract';
 import { useLibraryGridColumns } from './libraryGrid';
 import { scrollKey, useActiveProfileId, useListScrollRestore } from '../../navigation/scrollStore';
 import { useDisintegratingRemoval } from '../../components/disintegration';
@@ -27,6 +28,9 @@ import '../../components/disintegration.css';
 import { useTabActive, useTabActivated, useTabNavigationType } from '../../navigation/tabActivity';
 
 type Extras = { sortOptions?: string[]; orderedKeys?: string[]; source: string; layout: string; sort: string; tabs: { key: string; title: string }[]; items: { id: string; type: string; savedAt: number; listKeys: string[]; category: string }[]; sections: { type: string; title: string; items: string[] }[] };
+/** Library > Watched: the shared Kotlin `buildLibraryWatchedRows` output (WatchedBridge). */
+type WatchedRow = { key: string; total: number; items: Media[] };
+type Watched = { loading: boolean; sort: string; sortOptions: string[]; movies: WatchedRow; series: WatchedRow };
 type CloudType = 'torrent' | 'usenet' | 'webdownload' | 'file';
 type Cloud = { enabled: boolean; loading: boolean; loaded: boolean; providers: { id: string; name: string; error: string | null; items: { key: string; name: string; type: CloudType; status: string; size: number | null; progress?: number | null; files: { key: string; name: string; playable: boolean; size: number | null }[] }[] }[] };
 
@@ -34,6 +38,7 @@ export function LibraryPage() {
   const library = useSelector(current => current.library);
   const extras = useFeatureSnapshot<Extras>('libraryExtras');
   const cloud = useFeatureSnapshot<Cloud>('cloud');
+  const watched = useFeatureSnapshot<Watched>('watched');
   const appearance = useFeatureSnapshot<AppearanceSnapshot>('appearance');
   const { t } = useLocale();
   const [mode, setMode] = useState('saved');
@@ -58,6 +63,7 @@ export function LibraryPage() {
   useTabActivated(() => {
     void refreshFeature('libraryExtras', 'library.extras').catch(cause => setError(String(cause)));
     if (mode === 'cloud') void refreshFeature('cloud').catch(cause => setError(String(cause)));
+    if (mode === 'watched') void refreshFeature('watched').catch(cause => setError(String(cause)));
   });
   useLayoutEffect(() => {
     if (active) return;
@@ -65,7 +71,8 @@ export function LibraryPage() {
     setSelectedCloudItem(null);
   }, [active]);
   useEffect(() => { if (mode === 'cloud') { setSelectedCloudItem(null); void refreshFeature('cloud').catch(cause => setError(String(cause))); } }, [mode]);
-  const run = async (method: string, params: Record<string, unknown>, topic = 'libraryExtras') => { setError(''); try { await call(method, params); await refreshFeature(topic, topic === 'libraryExtras' ? 'library.extras' : 'cloud.snapshot'); } catch(cause) { setError(cause instanceof Error ? cause.message : String(cause)); } };
+  useEffect(() => { if (mode === 'watched') void refreshFeature('watched').catch(cause => setError(String(cause))); }, [mode]);
+  const run = async (method: string, params: Record<string, unknown>, topic = 'libraryExtras') => { setError(''); try { await call(method, params); await refreshFeature(topic, topic === 'libraryExtras' ? 'library.extras' : `${topic}.snapshot`); } catch(cause) { setError(cause instanceof Error ? cause.message : String(cause)); } };
   const flatItems = useMemo(() => {
     const result = [...library.items];
     if (extras?.orderedKeys) return projectLibraryItems(result, extras.orderedKeys);
@@ -144,6 +151,7 @@ export function LibraryPage() {
     <PageHeader title="Library" action={headerActions} />
     <div className="library-source-switch" role="tablist" aria-label="Library source">
       <button role="tab" aria-selected={mode === 'saved'} className={mode === 'saved' ? 'selected' : ''} onClick={() => setMode('saved')}>Saved</button>
+      <button role="tab" aria-selected={mode === 'watched'} className={mode === 'watched' ? 'selected' : ''} onClick={() => setMode('watched')}>{t('library_source_watched')}</button>
       <button role="tab" aria-selected={mode === 'cloud'} className={mode === 'cloud' ? 'selected' : ''} onClick={() => setMode('cloud')}>Cloud</button>
     </div>
     {mode === 'cloud' && <>
@@ -163,6 +171,29 @@ export function LibraryPage() {
         {savedControls}
         {layout === 'horizontal' && shelfSections.map(section => <Shelf className="library-shelf" key={section.type} scrollResetKey={extras?.sort ?? 'added_desc'} showPosterRating={false} shelf={{ key: `library:${section.type}`, title: sectionTitle(section), subtitle: '', items: projectLibraryItems(library.items, section.items), hasMore: false }} />)}
         {layout === 'vertical' && <div className="library-grid" ref={gridRef} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{removalPaged.map(item => { const key = mediaKey(item.type, item.id); const bursting = removal.bursting.has(key); return <div key={key} data-flip-key={key} className={bursting ? 'is-disintegrating' : undefined}>{bursting && <span className="disintegration-burst" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></span>}<Poster item={item} onRemoveAction={(entry, operation) => void removal.remove(entry, operation).catch((cause) => setError(String(cause)))} /></div>; })}{Array.from({ length: pendingCount }, (_, index) => <div key={`skeleton-${index}`}><PosterLoadingCard variant="poster" /></div>)}</div>}
+      </>}
+    </>}
+    {mode === 'watched' && <>
+      {(!watched || watched.loading) && <div className="loading-block"><LoaderCircle className="spin" /></div>}
+      {watched && !watched.loading && !watched.movies.items.length && !watched.series.items.length && <EmptyState title={t('library_watched_empty_title')} message={t('library_watched_empty_message')} icon={<LibraryBig />} />}
+      {watched && !watched.loading && (watched.movies.items.length > 0 || watched.series.items.length > 0) && <>
+        <div className="library-saved-controls">
+          <DropdownChip
+            ariaLabel={t('library_filter_sort')}
+            label={watchedSortOptionLabel(t, watched.sort)}
+            selectedKey={watched.sort}
+            options={watched.sortOptions.map(option => ({ key: option, label: watchedSortOptionLabel(t, option) }))}
+            onSelect={option => void run('watched.setSort', { sort: option.key }, 'watched')} />
+        </div>
+        {[watched.movies, watched.series].filter(row => row.items.length > 0).map(row => <Shelf
+          className="library-shelf library-watched-shelf"
+          key={row.key}
+          source="watched"
+          allWatched
+          viewAllSubtitle={t('library_source_watched')}
+          scrollResetKey={watched.sort}
+          showPosterRating={false}
+          shelf={{ key: row.key, title: watchedRowTitle(t, row.key), subtitle: '', items: row.items, hasMore: true }} />)}
       </>}
     </>}
     {mode === 'cloud' && <>

@@ -47,7 +47,7 @@ function rememberResolvedPoster(key: string, url: string) {
 // Memoized: shelves and grids re-render as progressive mounting fills in, but
 // already-mounted cards skip re-render since their props are referentially
 // stable. Each card still updates itself through its own store subscriptions.
-export const Poster = memo(function Poster({ item, compact = false, onClick, showRating = true, onRemoveAction }: { item: Media; compact?: boolean; onClick?: () => void; showRating?: boolean; onRemoveAction?: (item: Media, operation: () => Promise<unknown>) => void }) {
+export const Poster = memo(function Poster({ item, compact = false, onClick, showRating = true, onRemoveAction, watched: forceWatched = false }: { item: Media; compact?: boolean; onClick?: () => void; showRating?: boolean; onRemoveAction?: (item: Media, operation: () => Promise<unknown>) => void; /** Lists of watched titles (Library > Watched) tick every card, series included. */ watched?: boolean }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const appearance = useFeatureSnapshot<AppearanceSnapshot>('appearance');
@@ -78,7 +78,7 @@ export const Poster = memo(function Poster({ item, compact = false, onClick, sho
   const sourceKey = `${item.type}:${item.id}:${sourceInstance}`;
   const button = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const isWatchedOnCard = (homeWatched?.watchedKeys?.includes(`${item.type}:${item.id}:-1:-1`) ?? false);
+  const isWatchedOnCard = forceWatched || (homeWatched?.watchedKeys?.includes(`${item.type}:${item.id}:-1:-1`) ?? false);
   const normalizedPoster = poster ? normalizePosterUrl(poster) : null;
   const posterLoaded = normalizedPoster !== null && posterLoadedUrl === normalizedPoster;
   useEffect(() => {

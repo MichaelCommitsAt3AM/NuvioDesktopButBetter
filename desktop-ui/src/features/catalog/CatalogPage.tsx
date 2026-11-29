@@ -12,6 +12,8 @@ import { Poster } from '../../components/Poster';
 import './catalog.css';
 import { captureCatalogAnchor, catalogAnchorTarget, readCatalogAnchor, rememberCatalogAnchor } from './catalogScroll';
 import { scrollKey, useActiveProfileId } from '../../navigation/scrollStore';
+import { useLocale } from '../../i18n/strings';
+import { watchedRowTitle } from '../library/libraryLabels';
 
 type CatalogState = {
   key: string | null;
@@ -32,6 +34,7 @@ export function CatalogPage() {
   const catalog = (useSelector((current) => current.catalog) as CatalogState | null) ?? emptyCatalog;
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useLocale();
   const sentinel = useRef<HTMLDivElement>(null);
   const listGeneration = useRef(0);
   const loadingMoreRef = useRef(false);
@@ -45,7 +48,9 @@ export function CatalogPage() {
   useEffect(() => {
     const generation = ++listGeneration.current;
     if (!key) return;
-    void call('catalog.open', { key, source }).then(() => {
+    // Watched-tab rows have no Kotlin section to read a title from; the UI names them.
+    const params = source === 'watched' ? { key, source, title: watchedRowTitle(t, key), subtitle: t('library_source_watched') } : { key, source };
+    void call('catalog.open', params).then(() => {
       if (listGeneration.current === generation) return refreshFeature('catalog', 'catalog.snapshot');
     }).catch(() => {
       if (listGeneration.current === generation) void refreshFeature('catalog', 'catalog.snapshot');
@@ -126,7 +131,7 @@ export function CatalogPage() {
     {catalog.error && <InlineError message={catalog.error} onRetry={() => void call('catalog.refresh', {}).catch(() => {})} />}
     {catalog.loading && catalog.items.length === 0 && <div className="loading-block"><LoaderCircle className="spin" size={22} /><span>Loading {catalog.title || 'catalog'}…</span></div>}
     {!catalog.loading && !catalog.error && catalog.items.length === 0 && <EmptyState title="No titles found" message="This catalog did not return any titles." icon={<Compass size={22} />} />}
-    {catalog.items.length > 0 && <div className="catalog-grid" ref={grid}>{catalog.items.map((item, index) => <Poster key={itemKeys[index]} item={item} />)}</div>}
+    {catalog.items.length > 0 && <div className="catalog-grid" ref={grid}>{catalog.items.map((item, index) => <Poster key={itemKeys[index]} item={item} watched={source === 'watched'} />)}</div>}
     <div ref={sentinel} className="catalog-sentinel" />
     {(catalog.loading || loadingMore) && catalog.items.length > 0 && <div className="loading-block"><LoaderCircle className="spin" size={20} /><span>Loading more…</span></div>}
     {!catalog.hasMore && catalog.items.length > 0 && !catalog.loading && <div className="discover-end">You’re all caught up</div>}

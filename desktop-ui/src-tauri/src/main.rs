@@ -386,6 +386,8 @@ const ALLOWED_METHODS: &[&str] = &[
     "dataSaver.reset",
     "downloads.filter.setDataUse",
     "downloads.filter.setTierBitrateKbps",
+    "watched.snapshot",
+    "watched.setSort",
 ];
 
 fn request_is_allowed(request: &BridgeRequest) -> bool {

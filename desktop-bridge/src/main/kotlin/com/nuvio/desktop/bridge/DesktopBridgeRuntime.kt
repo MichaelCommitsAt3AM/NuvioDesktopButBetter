@@ -326,6 +326,12 @@ class DesktopBridgeRuntime {
         scope.launch { LibraryRepository.uiState.collect { emit("libraryExtras", LibraryExtrasBridge.snapshot()) } }
         scope.launch { com.nuvio.app.features.library.LibraryDisplaySettingsRepository.uiState.collect { emit("libraryExtras", LibraryExtrasBridge.snapshot()) } }
         scope.launch { com.nuvio.app.features.cloud.CloudLibraryRepository.uiState.collect { emit("cloud", LibraryExtrasBridge.cloudSnapshot()) } }
+        // Library Watched tab: rebuilt from the watch history, progress, saved items and its sort.
+        scope.launch { com.nuvio.app.features.watched.WatchedRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
+        scope.launch { WatchProgressRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
+        scope.launch { LibraryRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
+        scope.launch { com.nuvio.app.features.library.LibraryDisplaySettingsRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
+        scope.launch { WatchedBridge.changes.collect { emit("watched", WatchedBridge.snapshot()) } }
         scope.launch { AddonRepository.uiState.collect { emit("addons", addonsJson()); emit("appearance", AppearanceBridge.snapshot()) } }
         scope.launch { ThemeSettingsRepository.selectedTheme.collect { emit("settings", settingsJson()) } }
         scope.launch { ThemeSettingsRepository.customThemeColors.collect { emit("appearance", AppearanceBridge.snapshot()) } }
@@ -995,6 +1001,7 @@ class DesktopBridgeRuntime {
             ?: DetailsExtrasBridge.dispatch(method, params)
             ?: ServersBridge.dispatch(method, params)
             ?: LibraryExtrasBridge.dispatch(method, params)
+            ?: WatchedBridge.dispatch(method, params)
             ?: PlaybackSettingsBridge.dispatch(method, params)
             ?: MetadataSettingsBridge.dispatch(method, params)
             ?: HomeBridge.dispatch(method, params)
@@ -1031,6 +1038,7 @@ class DesktopBridgeRuntime {
             "cloud" -> LibraryExtrasBridge.cloudSnapshot()
             "servers" -> ServersBridge.snapshot()
             "library" -> LibraryExtrasBridge.snapshot()
+            "watched" -> WatchedBridge.snapshot()
             "playbackSettings" -> PlaybackSettingsBridge.snapshot()
             "metadataSettings" -> MetadataSettingsBridge.snapshot()
             "p2p" -> PlaybackSettingsBridge.p2pSnapshot()
@@ -1128,6 +1136,7 @@ class DesktopBridgeRuntime {
             "dataSaver" to DataSaverBridge.snapshot(),
             "plugins" to PluginsBridge.snapshot(),
             "servers" to ServersBridge.snapshot(), "libraryExtras" to LibraryExtrasBridge.snapshot(), "cloud" to LibraryExtrasBridge.cloudSnapshot(),
+            "watched" to WatchedBridge.snapshot(),
             "homeExtras" to HomeBridge.snapshot(),
             "authOptions" to AuthOptionsBridge.snapshot(),
             "party" to PartyBridge.snapshot(),

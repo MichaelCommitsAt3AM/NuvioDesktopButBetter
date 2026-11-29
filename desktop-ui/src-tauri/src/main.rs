@@ -389,6 +389,7 @@ const ALLOWED_METHODS: &[&str] = &[
     "watched.snapshot",
     "watched.setSort",
     "watched.artwork",
+    "watched.loadMore",
 ];
 
 fn request_is_allowed(request: &BridgeRequest) -> bool {

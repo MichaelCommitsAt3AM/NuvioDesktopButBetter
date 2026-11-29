@@ -39,7 +39,13 @@ import kotlinx.serialization.json.put
  * opens the full list through `catalog.open` with source `watched`.
  */
 object WatchedBridge {
-    internal const val PREVIEW_LIMIT = 18
+    /** Titles a row starts with, and how many more each `watched.loadMore` adds. */
+    internal const val PAGE_SIZE = 18
+
+    // How many titles each row ("movie", "series") currently shows. Rows grow as the
+    // user scrolls them; this is a view setting, so it isn't saved.
+    private val rowLimits = ConcurrentHashMap<String, Int>()
+    private fun rowLimit(row: String) = rowLimits[row] ?: PAGE_SIZE
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -78,6 +84,12 @@ object WatchedBridge {
             )
             snapshot()
         }
+        "watched.loadMore" -> {
+            val row = params["row"]?.jsonPrimitive?.contentOrNull
+            require(row == "movie" || row == "series") { "row must be movie or series" }
+            rowLimits[row] = rowLimit(row) + PAGE_SIZE
+            snapshot()
+        }
         // The UI reports the poster-less cards that are on screen; only those are looked up.
         "watched.artwork" -> {
             val requested = (params["items"] as? JsonArray).orEmpty().mapNotNull { element ->
@@ -105,8 +117,8 @@ object WatchedBridge {
             libraryItems = LibraryRepository.uiState.value.sections.flatMap { it.items },
             sortOption = sort,
         )
-        val movies = rows.movies.take(PREVIEW_LIMIT)
-        val series = rows.series.take(PREVIEW_LIMIT)
+        val movies = rows.movies.take(rowLimit("movie"))
+        val series = rows.series.take(rowLimit("series"))
         return buildJsonObject {
             put("loading", !watched.isLoaded)
             put("sort", sort.name.lowercase())
@@ -119,6 +131,7 @@ object WatchedBridge {
     private fun row(contentType: String, preview: List<LibraryWatchedEntry>, total: Int) = buildJsonObject {
         put("key", "watched:$contentType")
         put("total", total)
+        put("hasMore", preview.size < total)
         put("items", JsonArray(preview.map { entry -> mediaJson(entry.withSavedArtwork().toMetaPreview()) }))
     }
 

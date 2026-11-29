@@ -30,7 +30,7 @@ import { useTabActive, useTabActivated, useTabNavigationType } from '../../navig
 
 type Extras = { sortOptions?: string[]; orderedKeys?: string[]; source: string; layout: string; sort: string; tabs: { key: string; title: string }[]; items: { id: string; type: string; savedAt: number; listKeys: string[]; category: string }[]; sections: { type: string; title: string; items: string[] }[] };
 /** Library > Watched: the shared Kotlin `buildLibraryWatchedRows` output (WatchedBridge). */
-type WatchedRow = { key: string; total: number; items: Media[] };
+type WatchedRow = { key: string; total: number; hasMore?: boolean; items: Media[] };
 type Watched = { loading: boolean; sort: string; sortOptions: string[]; movies: WatchedRow; series: WatchedRow };
 type CloudType = 'torrent' | 'usenet' | 'webdownload' | 'file';
 type Cloud = { enabled: boolean; loading: boolean; loaded: boolean; providers: { id: string; name: string; error: string | null; items: { key: string; name: string; type: CloudType; status: string; size: number | null; progress?: number | null; files: { key: string; name: string; playable: boolean; size: number | null }[] }[] }[] };
@@ -40,6 +40,16 @@ export function LibraryPage() {
   const extras = useFeatureSnapshot<Extras>('libraryExtras');
   const cloud = useFeatureSnapshot<Cloud>('cloud');
   const watched = useFeatureSnapshot<Watched>('watched');
+  // Watched rows grow a page at a time as they are scrolled; one request per row
+  // until its snapshot arrives with more titles.
+  const watchedLoading = useRef(new Map<string, number>());
+  const loadMoreWatched = (row: WatchedRow) => {
+    if (!(row.hasMore ?? row.items.length < row.total)) return;
+    if (watchedLoading.current.get(row.key) === row.items.length) return;
+    watchedLoading.current.set(row.key, row.items.length);
+    void call('watched.loadMore', { row: row.key === 'watched:series' ? 'series' : 'movie' })
+      .catch(cause => { watchedLoading.current.delete(row.key); setError(cause instanceof Error ? cause.message : String(cause)); });
+  };
   const appearance = useFeatureSnapshot<AppearanceSnapshot>('appearance');
   const { t } = useLocale();
   const [mode, setMode] = useState('saved');
@@ -193,6 +203,7 @@ export function LibraryPage() {
           allWatched
           viewAllSubtitle={t('library_source_watched')}
           onPosterVisible={requestWatchedArtwork}
+          onNearEnd={() => loadMoreWatched(row)}
           scrollResetKey={watched.sort}
           showPosterRating={false}
           shelf={{ key: row.key, title: watchedRowTitle(t, row.key), subtitle: '', items: row.items, hasMore: true }} />)}

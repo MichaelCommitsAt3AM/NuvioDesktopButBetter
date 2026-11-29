@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-export function HorizontalRail({ label, className = 'shelf-track', children, trackRef, scrollResetKey }: { label: string; className?: string; children: ReactNode; trackRef?: React.RefObject<HTMLDivElement | null>; scrollResetKey?: string }) {
+export function HorizontalRail({ label, className = 'shelf-track', children, trackRef, scrollResetKey, onNearEnd }: { label: string; className?: string; children: ReactNode; trackRef?: React.RefObject<HTMLDivElement | null>; scrollResetKey?: string; /** Called while the rail is within about a screen of its end (or doesn't fill its width), to load more items. */ onNearEnd?: () => void }) {
   const track = useRef<HTMLDivElement>(null);
   const resolved = trackRef ?? track;
   const nearViewport = useRef(true);
   const [edges,setEdges] = useState({ start:true,end:true });
-  const measure = () => { const element = resolved.current; if (element && nearViewport.current) { const start=element.scrollLeft<=2,end=element.scrollLeft+element.clientWidth>=element.scrollWidth-2;setEdges(previous=>previous.start===start&&previous.end===end?previous:{start,end}); } };
+  const onNearEndRef = useRef(onNearEnd);
+  onNearEndRef.current = onNearEnd;
+  const measure = () => { const element = resolved.current; if (element && nearViewport.current) { const start=element.scrollLeft<=2,end=element.scrollLeft+element.clientWidth>=element.scrollWidth-2;setEdges(previous=>previous.start===start&&previous.end===end?previous:{start,end}); if (onNearEndRef.current && element.scrollLeft+element.clientWidth>=element.scrollWidth-element.clientWidth) onNearEndRef.current(); } };
   useEffect(() => {
     const element = resolved.current;
     if (!element) return;

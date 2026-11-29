@@ -96,6 +96,24 @@ it('asks for artwork only for poster-less cards that come into view', async () =
   await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('watched.artwork', { items: [{ type: 'movie', id: 'tt1' }] }));
 });
 
+it('loads the next titles of a row as it nears its end, once per batch', async () => {
+  bridge.watched = watched({
+    movies: { key: 'watched:movie', total: 40, hasMore: true, items: Array.from({ length: 18 }, (_, index) => media(`tt${index}`, 'movie', `Movie ${index}`)) },
+  });
+  openWatchedTab();
+  // jsdom has no layout, so the rail always reads as "near the end".
+  await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('watched.loadMore', { row: 'movie' }));
+  expect(bridge.call.mock.calls.filter(([method]) => method === 'watched.loadMore')).toHaveLength(1);
+});
+
+it('stops loading once a row shows every title', () => {
+  bridge.watched = watched({
+    movies: { key: 'watched:movie', total: 2, hasMore: false, items: [media('tt1', 'movie', 'One'), media('tt2', 'movie', 'Two')] },
+  });
+  openWatchedTab();
+  expect(bridge.call.mock.calls.some(([method]) => method === 'watched.loadMore')).toBe(false);
+});
+
 it('shows the empty state when nothing has been watched', () => {
   bridge.watched = watched({ movies: { key: 'watched:movie', total: 0, items: [] }, series: { key: 'watched:series', total: 0, items: [] } });
   openWatchedTab();

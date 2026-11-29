@@ -331,6 +331,30 @@ object MetaDetailsRepository {
     private const val TMDB_ENRICH_TIMEOUT_MS = 30_000L
     private const val MDBLIST_ENRICH_TIMEOUT_MS = 5_000L
 
+    /**
+     * Artwork for a poster card (poster, backdrop, logo, release info): the first
+     * add-on's meta as is, without TMDB or MDBList enrichment, which only the details
+     * page needs and which makes a lookup several times slower. The full details
+     * meta is reused when it is already cached. Results are not cached, so the
+     * details page still loads its enriched meta. The standalone TMDB meta is only
+     * a last resort, for titles no add-on serves.
+     */
+    suspend fun fetchCardArtwork(type: String, id: String): MetaDetails? {
+        cachedMetaByRequestKey["$type:$id"]?.let { return it.baseMeta }
+        ServerItemRef.parse(id)?.let { ref ->
+            return runCatching { ServerCatalog.details(ref).meta }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
+        }
+        val metaLookupId = resolveMetaLookupId(itemId = id, itemType = type)
+        for (manifest in findReadyMetaManifests(type = type, id = metaLookupId)) {
+            withTimeoutOrNull(FETCH_TIMEOUT_MS) {
+                tryFetchMeta(manifest = manifest, type = type, id = metaLookupId, includeTmdb = false, includeMdbList = false)
+            }?.let { return it }
+        }
+        return tryFetchTmdbFallbackMeta(type = type, id = id)
+    }
+
     private suspend fun tryFetchMeta(
         manifest: AddonManifest,
         type: String,

@@ -47,7 +47,7 @@ function rememberResolvedPoster(key: string, url: string) {
 // Memoized: shelves and grids re-render as progressive mounting fills in, but
 // already-mounted cards skip re-render since their props are referentially
 // stable. Each card still updates itself through its own store subscriptions.
-export const Poster = memo(function Poster({ item, compact = false, onClick, showRating = true, onRemoveAction, watched: forceWatched = false }: { item: Media; compact?: boolean; onClick?: () => void; showRating?: boolean; onRemoveAction?: (item: Media, operation: () => Promise<unknown>) => void; /** Lists of watched titles (Library > Watched) tick every card, series included. */ watched?: boolean }) {
+export const Poster = memo(function Poster({ item, compact = false, onClick, showRating = true, onRemoveAction, watched: forceWatched = false, onVisible }: { item: Media; compact?: boolean; onClick?: () => void; showRating?: boolean; onRemoveAction?: (item: Media, operation: () => Promise<unknown>) => void; /** Lists of watched titles (Library > Watched) tick every card, series included. */ watched?: boolean; /** Called when the card scrolls into view (clipped by its rail or the page), e.g. to fetch missing artwork. */ onVisible?: (item: Media) => void }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const appearance = useFeatureSnapshot<AppearanceSnapshot>('appearance');
@@ -77,6 +77,19 @@ export const Poster = memo(function Poster({ item, compact = false, onClick, sho
   const sourceInstance = useId();
   const sourceKey = `${item.type}:${item.id}:${sourceInstance}`;
   const button = useRef<HTMLButtonElement>(null);
+  const onVisibleRef = useRef(onVisible);
+  onVisibleRef.current = onVisible;
+  const observeVisibility = !!onVisible;
+  useEffect(() => {
+    const node = button.current;
+    if (!observeVisibility || !node || typeof IntersectionObserver === 'undefined') return;
+    // Rails and the page clip the card, so only cards actually on screen intersect.
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) onVisibleRef.current?.(item);
+    }, { rootMargin: '0px 200px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [observeVisibility, item.type, item.id]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isWatchedOnCard = forceWatched || (homeWatched?.watchedKeys?.includes(`${item.type}:${item.id}:-1:-1`) ?? false);
   const normalizedPoster = poster ? normalizePosterUrl(poster) : null;

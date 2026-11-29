@@ -388,6 +388,7 @@ const ALLOWED_METHODS: &[&str] = &[
     "downloads.filter.setTierBitrateKbps",
     "watched.snapshot",
     "watched.setSort",
+    "watched.artwork",
 ];
 
 fn request_is_allowed(request: &BridgeRequest) -> bool {

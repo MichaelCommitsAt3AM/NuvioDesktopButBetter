@@ -331,7 +331,13 @@ class DesktopBridgeRuntime {
         scope.launch { WatchProgressRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
         scope.launch { LibraryRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
         scope.launch { com.nuvio.app.features.library.LibraryDisplaySettingsRepository.uiState.collect { emit("watched", WatchedBridge.snapshot()) } }
-        scope.launch { WatchedBridge.changes.collect { emit("watched", WatchedBridge.snapshot()) } }
+        scope.launch {
+            WatchedBridge.changes.collect {
+                emit("watched", WatchedBridge.snapshot())
+                // A Watched row's full list fills from the same saved artwork.
+                emit("catalog", CatalogBridge.snapshot("catalog")!!)
+            }
+        }
         scope.launch { AddonRepository.uiState.collect { emit("addons", addonsJson()); emit("appearance", AppearanceBridge.snapshot()) } }
         scope.launch { ThemeSettingsRepository.selectedTheme.collect { emit("settings", settingsJson()) } }
         scope.launch { ThemeSettingsRepository.customThemeColors.collect { emit("appearance", AppearanceBridge.snapshot()) } }

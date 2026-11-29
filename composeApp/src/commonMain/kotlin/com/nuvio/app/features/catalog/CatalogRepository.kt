@@ -38,6 +38,13 @@ object CatalogRepository {
     val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
     private var activeJob: Job? = null
+
+    /**
+     * Whether a Watched list looks up artwork for its poster-less titles itself.
+     * The desktop bridge turns this off: its UI asks for artwork only for the cards
+     * on screen (`watched.artwork`).
+     */
+    var watchedArtworkLookups: Boolean = true
     private var activeRequest: CatalogRequest? = null
     private val scrollPositions = linkedMapOf<CatalogRequest, CatalogScrollPosition>()
 
@@ -159,12 +166,12 @@ object CatalogRepository {
                 artwork,
             ) { state, art -> state to art }.collect { (state, art) ->
                 if (activeRequest != request) return@collect
-                state.items.filter { it.poster == null }.forEach { item ->
+                if (watchedArtworkLookups) state.items.filter { it.poster == null }.forEach { item ->
                     val key = watchedArtworkKey(item)
                     if (!requested.add(key)) return@forEach
                     launch {
                         val meta = fetchLimit.withPermit {
-                            runCatching { MetaDetailsRepository.fetch(item.type, item.id) }
+                            runCatching { MetaDetailsRepository.fetchCardArtwork(item.type, item.id) }
                                 .onFailure { if (it is CancellationException) throw it }
                                 .getOrNull()
                         } ?: return@launch

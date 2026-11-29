@@ -14,6 +14,7 @@ import { captureCatalogAnchor, catalogAnchorTarget, readCatalogAnchor, rememberC
 import { scrollKey, useActiveProfileId } from '../../navigation/scrollStore';
 import { useLocale } from '../../i18n/strings';
 import { watchedRowTitle } from '../library/libraryLabels';
+import { requestWatchedArtwork } from '../library/watchedArtwork';
 
 type CatalogState = {
   key: string | null;
@@ -131,7 +132,7 @@ export function CatalogPage() {
     {catalog.error && <InlineError message={catalog.error} onRetry={() => void call('catalog.refresh', {}).catch(() => {})} />}
     {catalog.loading && catalog.items.length === 0 && <div className="loading-block"><LoaderCircle className="spin" size={22} /><span>Loading {catalog.title || 'catalog'}…</span></div>}
     {!catalog.loading && !catalog.error && catalog.items.length === 0 && <EmptyState title="No titles found" message="This catalog did not return any titles." icon={<Compass size={22} />} />}
-    {catalog.items.length > 0 && <div className="catalog-grid" ref={grid}>{catalog.items.map((item, index) => <Poster key={itemKeys[index]} item={item} watched={source === 'watched'} />)}</div>}
+    {catalog.items.length > 0 && <div className="catalog-grid" ref={grid}>{catalog.items.map((item, index) => <Poster key={itemKeys[index]} item={item} watched={source === 'watched'} onVisible={source === 'watched' && !item.poster ? requestWatchedArtwork : undefined} />)}</div>}
     <div ref={sentinel} className="catalog-sentinel" />
     {(catalog.loading || loadingMore) && catalog.items.length > 0 && <div className="loading-block"><LoaderCircle className="spin" size={20} /><span>Loading more…</span></div>}
     {!catalog.hasMore && catalog.items.length > 0 && !catalog.loading && <div className="discover-end">You’re all caught up</div>}

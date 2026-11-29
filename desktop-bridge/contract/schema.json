@@ -1160,7 +1160,8 @@
             "downloads.filter.setDataUse",
             "downloads.filter.setTierBitrateKbps",
             "watched.snapshot",
-            "watched.setSort"
+            "watched.setSort",
+            "watched.artwork"
           ]
         },
         "params": {

@@ -138,7 +138,7 @@ private fun LibraryWatchedCard(
     // Meta fetches are cached in memory, so scrolling back doesn't refetch.
     val resolved by produceState(initialValue = entry, entry) {
         if (!entry.needsArtwork) return@produceState
-        val meta = runCatching { MetaDetailsRepository.fetch(entry.type, entry.id) }
+        val meta = runCatching { MetaDetailsRepository.fetchCardArtwork(entry.type, entry.id) }
             .onFailure { if (it is CancellationException) throw it }
             .getOrNull()
         value = entry.withMeta(meta)

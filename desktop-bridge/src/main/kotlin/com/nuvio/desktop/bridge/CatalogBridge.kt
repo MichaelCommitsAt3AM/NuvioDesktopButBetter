@@ -151,6 +151,8 @@ object CatalogBridge {
             else -> error("Catalog is no longer available")
         }
         LibraryDisplaySettingsRepository.ensureLoaded()
+        // Artwork comes from WatchedBridge, for the cards on screen only.
+        CatalogRepository.watchedArtworkLookups = false
         val target = CatalogTarget.Watched(
             contentType = contentType,
             sortOption = LibraryDisplaySettingsRepository.uiState.value.watchedSortOption,
@@ -179,7 +181,8 @@ object CatalogBridge {
             put("loading", state.isLoading)
             put("hasMore", state.canLoadMore)
             put("error", state.errorMessage)
-            put("items", JsonArray(state.items.map(::mediaJson)))
+            val items = if (active?.source == "watched") state.items.map(WatchedBridge::withSavedArtwork) else state.items
+            put("items", JsonArray(items.map(::mediaJson)))
             put("firstVisibleItemIndex", position?.firstVisibleItemIndex ?: 0)
             put("firstVisibleItemScrollOffset", position?.firstVisibleItemScrollOffset ?: 0)
         }

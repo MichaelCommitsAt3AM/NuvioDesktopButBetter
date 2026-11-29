@@ -76,6 +76,26 @@ it('opens a row in full screen with its localized title', async () => {
   await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('catalog.open', { key: 'watched:series', source: 'watched', title: 'Series', subtitle: 'Watched' }));
 });
 
+it('asks for artwork only for poster-less cards that come into view', async () => {
+  const observed: Element[] = [];
+  let notify: ((entries: { isIntersecting: boolean; target: Element }[]) => void) | undefined;
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback: (entries: { isIntersecting: boolean; target: Element }[]) => void) { notify = callback; }
+    observe(node: Element) { observed.push(node); }
+    disconnect() {}
+  });
+  bridge.watched = watched({
+    movies: { key: 'watched:movie', total: 2, items: [media('tt1', 'movie', 'No Poster'), { ...media('tt2', 'movie', 'Has Poster'), poster: 'https://img/p.jpg' }] },
+    series: { key: 'watched:series', total: 0, items: [] },
+  });
+  openWatchedTab();
+  // Only the poster-less card is watched for visibility.
+  expect(observed).toHaveLength(1);
+  expect(observed[0]).toHaveAccessibleName('Open No Poster');
+  notify?.([{ isIntersecting: true, target: observed[0] }]);
+  await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('watched.artwork', { items: [{ type: 'movie', id: 'tt1' }] }));
+});
+
 it('shows the empty state when nothing has been watched', () => {
   bridge.watched = watched({ movies: { key: 'watched:movie', total: 0, items: [] }, series: { key: 'watched:series', total: 0, items: [] } });
   openWatchedTab();

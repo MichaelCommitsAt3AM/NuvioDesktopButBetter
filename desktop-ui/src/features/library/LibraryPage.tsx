@@ -19,6 +19,7 @@ import { projectLibraryItems } from './libraryProjection';
 import { projectLibraryVertical } from './libraryVertical';
 import { mediaTypeLabel, sortOptionLabel, watchedRowTitle, watchedSortOptionLabel } from './libraryLabels';
 import type { Media } from '../../generated/contract';
+import { requestWatchedArtwork } from './watchedArtwork';
 import { useLibraryGridColumns } from './libraryGrid';
 import { scrollKey, useActiveProfileId, useListScrollRestore } from '../../navigation/scrollStore';
 import { useDisintegratingRemoval } from '../../components/disintegration';
@@ -191,6 +192,7 @@ export function LibraryPage() {
           source="watched"
           allWatched
           viewAllSubtitle={t('library_source_watched')}
+          onPosterVisible={requestWatchedArtwork}
           scrollResetKey={watched.sort}
           showPosterRating={false}
           shelf={{ key: row.key, title: watchedRowTitle(t, row.key), subtitle: '', items: row.items, hasMore: true }} />)}

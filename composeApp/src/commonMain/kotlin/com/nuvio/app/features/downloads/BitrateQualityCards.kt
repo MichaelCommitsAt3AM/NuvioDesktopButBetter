@@ -41,6 +41,10 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.themePalette
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.bitrate_data_use_balanced
+import nuvio.composeapp.generated.resources.bitrate_data_use_balanced_tagline
+import nuvio.composeapp.generated.resources.bitrate_data_use_custom_tagline
+import nuvio.composeapp.generated.resources.bitrate_data_use_high_tagline
+import nuvio.composeapp.generated.resources.bitrate_data_use_low_tagline
 import nuvio.composeapp.generated.resources.bitrate_data_use_custom
 import nuvio.composeapp.generated.resources.bitrate_data_use_custom_desc
 import nuvio.composeapp.generated.resources.bitrate_data_use_gb_per_hour
@@ -81,6 +85,9 @@ internal fun ResolutionSegmentedControl(
     options: List<StreamResolutionTier>,
     selected: StreamResolutionTier,
     onSelect: (StreamResolutionTier) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    /** Smaller segments, for a control beside a heading. */
+    compact: Boolean = false,
 ) {
     val tokens = MaterialTheme.nuvio
     val selectedIndex = options.indexOf(selected)
@@ -90,8 +97,7 @@ internal fun ResolutionSegmentedControl(
     )
     val highlightColor = tokens.colors.textPrimary
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .clip(CardShape)
             .background(tokens.colors.textPrimary.copy(alpha = 0.06f))
             .padding(4.dp)
@@ -125,12 +131,12 @@ internal fun ResolutionSegmentedControl(
                     .weight(1f)
                     .clip(RoundedCornerShape(SegmentCornerRadius))
                     .clickable { onSelect(tier) }
-                    .padding(vertical = 12.dp),
+                    .padding(vertical = if (compact) 6.dp else 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = bitrateTierLabel(tier),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = labelColor,
                 )
@@ -144,16 +150,22 @@ private val SegmentCornerRadius = 12.dp
 
 /**
  * Low / Balanced / High / Custom as a two-by-two grid. Each level shows the data an hour takes
- * at [gbPerHourFor]; Custom opens the per-resolution rows.
+ * at [gbPerHourFor]; Custom opens the per-resolution rows. With [showTaglines] each tile also
+ * says what the level is for; [headerTrailing] sits at the end of the heading row.
  */
 @Composable
 internal fun DataUseGrid(
     selected: DataUsePreset,
     gbPerHourFor: (DataUsePreset) -> Double,
     onSelect: (DataUsePreset) -> Unit,
+    showTaglines: Boolean = false,
+    headerTrailing: (@Composable () -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BitrateCardHeading(stringResource(Res.string.bitrate_data_use_title))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BitrateCardHeading(stringResource(Res.string.bitrate_data_use_title), modifier = Modifier.weight(1f))
+            headerTrailing?.invoke()
+        }
         listOf(
             listOf(DataUsePreset.LOW, DataUsePreset.BALANCED),
             listOf(DataUsePreset.HIGH, DataUsePreset.CUSTOM),
@@ -162,6 +174,7 @@ internal fun DataUseGrid(
                 row.forEach { preset ->
                     DataUseTile(
                         title = stringResource(presetTitle(preset)),
+                        tagline = if (showTaglines) stringResource(presetTagline(preset)) else null,
                         detail = if (preset == DataUsePreset.CUSTOM) {
                             stringResource(Res.string.bitrate_data_use_custom_desc)
                         } else {
@@ -177,7 +190,14 @@ internal fun DataUseGrid(
     }
 }
 
-private fun presetTitle(preset: DataUsePreset): StringResource = when (preset) {
+internal fun presetTagline(preset: DataUsePreset): StringResource = when (preset) {
+    DataUsePreset.LOW -> Res.string.bitrate_data_use_low_tagline
+    DataUsePreset.BALANCED -> Res.string.bitrate_data_use_balanced_tagline
+    DataUsePreset.HIGH -> Res.string.bitrate_data_use_high_tagline
+    DataUsePreset.CUSTOM -> Res.string.bitrate_data_use_custom_tagline
+}
+
+internal fun presetTitle(preset: DataUsePreset): StringResource = when (preset) {
     DataUsePreset.LOW -> Res.string.bitrate_data_use_low
     DataUsePreset.BALANCED -> Res.string.bitrate_data_use_balanced
     DataUsePreset.HIGH -> Res.string.bitrate_data_use_high
@@ -187,6 +207,7 @@ private fun presetTitle(preset: DataUsePreset): StringResource = when (preset) {
 @Composable
 private fun DataUseTile(
     title: String,
+    tagline: String?,
     detail: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -208,6 +229,15 @@ private fun DataUseTile(
             color = if (selected) MaterialTheme.colorScheme.surface else tokens.colors.textPrimary,
             maxLines = 1,
         )
+        if (tagline != null) {
+            Text(
+                text = tagline,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (selected) MaterialTheme.colorScheme.surface.copy(alpha = 0.75f) else tokens.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
             text = detail,
             style = MaterialTheme.typography.bodyMedium,
@@ -264,7 +294,7 @@ private data class UsageMark(val label: String, val kbps: Int)
 
 private val usageMarks = listOf(
     UsageMark("SD", 1_500),
-    UsageMark("Netflix HD", 6_000),
+    UsageMark("HD", 6_000),
     UsageMark("4K", 16_000),
 )
 

@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 enum class DataUsePreset(val multiplier: Double) {
     LOW(0.67),
     BALANCED(1.0),
-    HIGH(1.4),
+    HIGH(2.0),
     CUSTOM(1.0),
     ;
 
@@ -47,4 +47,19 @@ internal fun effectivePreset(
     fun matches(preset: DataUsePreset) = settingTiers.all { values(it) == preset.scale(balanced(it)) }
     if (matches(stored)) return stored
     return DataUsePreset.levels.firstOrNull(::matches) ?: DataUsePreset.CUSTOM
+}
+
+/** High's multiplier before it became 2x. */
+private const val LEGACY_HIGH_MULTIPLIER = 1.4
+
+/**
+ * Whether [values] are the old 1.4x High levels saved under High. Those configs load as
+ * today's High, so a saved High keeps meaning High rather than turning into Custom.
+ */
+internal fun isLegacyHigh(
+    stored: DataUsePreset,
+    values: (StreamResolutionTier) -> Int,
+    balanced: (StreamResolutionTier) -> Int,
+): Boolean = stored == DataUsePreset.HIGH && settingTiers.all { tier ->
+    values(tier) == kotlin.math.round(balanced(tier) * LEGACY_HIGH_MULTIPLIER / 100.0).toInt() * 100
 }

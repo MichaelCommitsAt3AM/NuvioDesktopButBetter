@@ -1,6 +1,9 @@
 import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Download, LoaderCircle } from 'lucide-react';
-import { call } from '../../bridge';
+import { Download, LoaderCircle, Settings } from 'lucide-react';
+import { useInRouterContext, useLocation, useNavigate } from 'react-router-dom';
+import { call, useFeatureSnapshot } from '../../bridge';
+import { DATA_USE_TITLES } from './BitrateControls';
+import type { DownloadFilter } from './DownloadFilters';
 import { BottomSheet } from '../../components/BottomSheet';
 import { notifyDownloadStarted } from './DownloadNotifications';
 import { downloadStateView, useTitleDownload } from './DownloadProgressBadge';
@@ -53,6 +56,9 @@ export function QualityDownloadSheet({ type, id, videoId, subtitle, open, onClos
   const [replace, setReplace] = useState<{ optionId: string; title: string } | null>(null);
   const [error, setError] = useState('');
   const requestSerial = useRef(0);
+  // The downloads snapshot carries the Download filter, for the selected data use level.
+  const filter = useFeatureSnapshot<{ filter?: DownloadFilter }>('downloads')?.filter;
+  const inRouter = useInRouterContext();
 
   useEffect(() => {
     const serial = ++requestSerial.current;
@@ -85,13 +91,16 @@ export function QualityDownloadSheet({ type, id, videoId, subtitle, open, onClos
         <button className="button primary" disabled={!!busy} onClick={() => void start(replace.optionId, true)}>Replace download</button>
       </div>
     </> : <>
-      <h2>Download</h2>
+      <div className="quality-download-header">
+        <h2>Download</h2>
+        {inRouter && <FilterSettingsButton onOpen={close} />}
+      </div>
       {subtitle && <p className="quality-download-subtitle">{subtitle}</p>}
       <AnimatedPhase phaseKey={phase.kind}>
       {phase.kind === 'loading' && <p className="quality-download-status" role="status"><LoaderCircle className="quality-download-spinner" size={18} />Finding the best versions to download…</p>}
       {phase.kind === 'error' && <p className="nuvio-bottom-sheet-error" role="alert">{phase.message}</p>}
       {phase.kind === 'ready' && (phase.result.options.length > 0 ? <>
-        <p className="nuvio-bottom-sheet-note">Choose a quality. Each option is the best-looking version that stays a sensible size.</p>
+        <p className="nuvio-bottom-sheet-note">{dataUseSummary(filter)}</p>
         <div className="quality-download-options" role="group" aria-label="Download quality">
           {phase.result.options.map(option => {
             const [tierLabel, name] = TIER_LABELS[option.tier] ?? [option.tier, ''];
@@ -115,6 +124,23 @@ export function QualityDownloadSheet({ type, id, videoId, subtitle, open, onClos
       {error && <p className="nuvio-bottom-sheet-error" role="alert">{error}</p>}
     </>}
   </BottomSheet>;
+}
+
+/** Opens the Download filter; Back there returns to the page the sheet was opened from. */
+function FilterSettingsButton({ onOpen }: { onOpen: () => void }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  return <button type="button" className="icon-button quality-download-settings" aria-label="Download filter" title="Download filter"
+    onClick={() => { onOpen(); navigate('/settings/downloads', { state: { returnTo: `${location.pathname}${location.search}` } }); }}>
+    <Settings size={20} aria-hidden="true" />
+  </button>;
+}
+
+/** The Download filter's data use level, "Balanced selected", or that there is no bitrate limit. */
+function dataUseSummary(filter: DownloadFilter | undefined) {
+  if (filter && !filter.bitrateLimitEnabled) return 'No bitrate limit';
+  const level = filter?.dataUse ?? 'balanced';
+  return level === 'custom' ? 'Custom limits selected' : `${DATA_USE_TITLES[level]} selected`;
 }
 
 /**

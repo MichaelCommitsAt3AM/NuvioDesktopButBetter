@@ -28,7 +28,7 @@ class DataUsePresetTest {
         assertEquals(DataUsePreset.LOW, low.dataUsePreset())
 
         val high = DownloadFilterConfig().withDataUse(DataUsePreset.HIGH)
-        assertEquals(8_400, high.tierBitrateKbps(StreamResolutionTier.FHD_1080))
+        assertEquals(12_000, high.tierBitrateKbps(StreamResolutionTier.FHD_1080))
         assertEquals(DataUsePreset.HIGH, high.dataUsePreset())
     }
 

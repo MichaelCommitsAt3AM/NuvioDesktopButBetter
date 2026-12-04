@@ -22,6 +22,16 @@ Ported from NuvioMobileButBetter `4c0fe4fe7` ("Add a Watched tab to the library"
 - **Slow add-ons** (`StreamsRepository`): once any add-on has returned a playable stream while another is still loading, auto-play waits `AUTO_PLAY_STRAGGLER_GRACE_MS` (10 s) and then continues with the best stream available, whatever the auto-play timeout (including unlimited, which otherwise waited 60 s, and pending debrid candidates, which otherwise waited for every add-on).
 - **Isolated desktop tests** (`composeApp/build.gradle.kts`): `desktopTest` now points `APPDATA`, `LOCALAPPDATA`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` at a fresh `build/desktop-test-home`. Tests had been reading and writing the developer's real Nuvio settings, and Data Saver being on there broke `StreamAutoPlaySelectorTest`.
 
+### Download filter release-type card, ported from mobile — 2026-12-04
+
+Ported from NuvioMobileButBetter `fc6359c7e` ("Redesign the download filter's data use card"). Desktop's copies of the shared Kotlin files matched mobile's parent commit, so they were applied as is; the mobile-only download quality sheet change has a React equivalent instead.
+
+- **Levels** (`DataUsePreset.kt`, `BitrateQualityCards.kt`): renamed Data Saver / Balanced / High Quality / Custom, and High raised from ×1.4 to ×2 of the defaults, on both the Download filter and Data Saver. Limits saved at the old ×1.4 High load as the new High (`isLegacyHigh`, in both repositories' `parse`). Covered by `DataUsePresetHighTest`.
+- **Release types** (`ReleaseTypeBands.kt`, `ReleaseTypeScale.kt`, `DownloadBitrateItems.kt`): the Download filter's scale became a bar of compact / streaming / Blu-ray encode / remux bands with a solid H.264 marker, a hollow HEVC / AV1 marker and a sentence of what is kept and skipped, previewed for 1080p or 4K (display only; the 4K preview describes the HEVC limit while the allowance is on). Level tiles gained taglines. Covered by `ReleaseTypeBandsTest`.
+- **Netflix**: the scale's "Netflix HD" mark is now "HD", and the bitrate description no longer names Netflix.
+- **Bridge**: extra filter snapshot fields `previewLevelKbps`, `releaseBandsKbps` and `hevcBitrateFactor`, through the new public `DownloadFilterDesktopAccess`.
+- **React**: `BitrateControls.tsx` (renamed levels, taglines, `ReleaseTypeScale`, `releaseTypeSummary`, compact `ResolutionSegments`), `DownloadFilters.tsx` (the preview toggle and summary), and `QualityDownloadButton.tsx`, whose sheet now names the selected level ("Balanced selected", or "No bitrate limit") and has a gear that opens the Download filter (Back returns to the page it came from).
+
 ### Data Saver and the reworked Download filter, ported from mobile — 2026-11-27
 
 Ported from NuvioMobileButBetter `03331c200` ("Add Data Saver, simpler download limits and Dolby Vision fallbacks"). Desktop's copies of the shared files matched mobile's parent commit exactly (line endings aside), so the shared logic was applied as is:

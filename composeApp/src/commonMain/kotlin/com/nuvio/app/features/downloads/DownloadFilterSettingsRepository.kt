@@ -167,6 +167,13 @@ open class FilterConfigStore(
                 } else {
                     config
                 }
+            }.let { config ->
+                // High went from 1.4x to 2x: limits saved at the old High move up to the new one.
+                if (isLegacyHigh(config.dataUse, config::tierBitrateKbps, DownloadFilterConfig::defaultTierBitrateKbps)) {
+                    config.withDataUse(DataUsePreset.HIGH)
+                } else {
+                    config
+                }
             }
         } catch (_: SerializationException) {
             null

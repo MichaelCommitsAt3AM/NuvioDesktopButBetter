@@ -205,6 +205,24 @@ class SubtitleSelectionModelTest {
         )
     }
 
+    @Test
+    fun onlyIdenticalLookingOptionsAreNumbered() {
+        val options = buildSubtitleSelectionOptions(
+            languageKey = "en",
+            subtitleTracks = listOf(subtitleTrack(index = 0, language = "en")),
+            addonSubtitles = listOf(
+                addonSubtitle(id = "a", language = "en"),
+                addonSubtitle(id = "b", language = "eng"),
+                addonSubtitle(id = "c", language = "en"),
+            ),
+        )
+
+        val ordinals = subtitleOptionOrdinals(options)
+
+        assertEquals(null, ordinals[options[0].id])
+        assertEquals(listOf(1, 2, 3), options.drop(1).map { ordinals[it.id] })
+    }
+
     private fun subtitleTrack(
         index: Int,
         language: String,

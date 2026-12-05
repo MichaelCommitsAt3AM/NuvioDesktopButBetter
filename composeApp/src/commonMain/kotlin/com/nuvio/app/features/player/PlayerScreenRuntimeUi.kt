@@ -1885,11 +1885,15 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
         )
     }
     val options = languageItems.flatMap { language ->
-        buildSubtitleSelectionOptions(
+        val languageOptions = buildSubtitleSelectionOptions(
             languageKey = language.key,
             subtitleTracks = subtitleTracks,
             addonSubtitles = visibleAddonSubtitles,
-        ).map { option ->
+        )
+        // Rows show only the language and the source; identical-looking rows are numbered.
+        val ordinals = subtitleOptionOrdinals(languageOptions)
+        fun numbered(id: String, label: String) = ordinals[id]?.let { "$label $it" } ?: label
+        languageOptions.map { option ->
             when (option) {
                 is SubtitleSelectionOption.BuiltIn -> PlayerControlSubtitleOptionItem(
                     id = option.id,
@@ -1897,27 +1901,27 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
                     kind = "builtIn",
                     index = option.track.index,
                     sourceLabel = builtInLabel,
-                    title = localizedTrackDisplayName(
-                        option.track.label,
-                        option.track.language,
-                        option.track.index,
+                    title = numbered(
+                        option.id,
+                        if (languageLabelResForCode(option.track.language) != null) {
+                            languageLabelForCode(option.track.language)
+                        } else {
+                            localizedTrackDisplayName(option.track.label, option.track.language, option.track.index)
+                        },
                     ),
                     metadata = forcedLabel.takeIf { option.track.isForced }.orEmpty(),
                     isSelected = option.id == selectedOptionId,
                 )
 
                 is SubtitleSelectionOption.Addon -> {
-                    val title = languageLabelForCode(option.subtitle.language)
                     PlayerControlSubtitleOptionItem(
                         id = option.id,
                         languageKey = language.key,
                         kind = "addon",
                         index = visibleAddonSubtitles.indexOf(option.subtitle).coerceAtLeast(0),
                         sourceLabel = option.subtitle.addonName ?: addonLabel,
-                        title = title,
-                        metadata = option.subtitle.display.takeIf {
-                            it.isNotBlank() && it != title
-                        }.orEmpty(),
+                        title = numbered(option.id, languageLabelForCode(option.subtitle.language)),
+                        metadata = "",
                         isSelected = option.id == selectedOptionId,
                         isAutoSynced = option.id == selectedOptionId && option.subtitle.url == autoSyncedUrl,
                     )

@@ -117,6 +117,27 @@ internal fun buildSubtitleSelectionOptions(
     return builtInOptions + addonOptions
 }
 
+/**
+ * Rows only show a language and a source, so options that would read identically
+ * (same source, same language, same forced flag) are numbered 1, 2, 3… in list order.
+ * Options that are already unique get no number.
+ */
+internal fun subtitleOptionOrdinals(options: List<SubtitleSelectionOption>): Map<String, Int> {
+    val groups = options.groupBy { option ->
+        when (option) {
+            is SubtitleSelectionOption.BuiltIn ->
+                "builtin:${subtitleLanguageKey(option.track.language)}:${option.track.isForced}"
+            is SubtitleSelectionOption.Addon ->
+                "addon:${option.subtitle.addonName}:${subtitleLanguageKey(option.subtitle.language)}"
+        }
+    }
+    return buildMap {
+        groups.values.filter { it.size > 1 }.forEach { group ->
+            group.forEachIndexed { index, option -> put(option.id, index + 1) }
+        }
+    }
+}
+
 internal fun subtitleOptionsRailEmptyContent(
     selectedLanguageKey: String,
     hasAvailableLanguages: Boolean,

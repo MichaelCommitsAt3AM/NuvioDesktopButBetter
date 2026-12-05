@@ -3,6 +3,7 @@ package com.nuvio.app.features.datasaver
 import com.nuvio.app.features.downloads.DataUsePreset
 import com.nuvio.app.features.downloads.StreamResolutionTier
 import com.nuvio.app.features.downloads.effectivePreset
+import com.nuvio.app.features.downloads.isLegacyHigh
 import com.nuvio.app.features.downloads.presetTiers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -162,7 +163,14 @@ object DataSaverPlaybackRepository {
 
     private fun parse(payload: String): DataSaverPlaybackConfig? =
         try {
-            json.decodeFromString<DataSaverPlaybackConfig>(payload)
+            json.decodeFromString<DataSaverPlaybackConfig>(payload).let { config ->
+                // High went from 1.4x to 2x: targets saved at the old High move up to the new one.
+                if (isLegacyHigh(config.dataUse, config::targetFor, DataSaverPlaybackConfig::balancedTargetFor)) {
+                    config.withDataUse(DataUsePreset.HIGH)
+                } else {
+                    config
+                }
+            }
         } catch (_: SerializationException) {
             null
         } catch (_: IllegalArgumentException) {

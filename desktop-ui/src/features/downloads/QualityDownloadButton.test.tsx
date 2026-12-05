@@ -162,3 +162,19 @@ it('marks a quality that is only available over the data saver limit as a large 
   expect(fourK).toHaveClass('quality-download-large');
   expect(screen.getByRole('button', { name: /1080p/ })).not.toHaveTextContent('Large file');
 });
+
+it('names the selected data use level instead of a generic description', async () => {
+  bridge.downloads = { filter: { bitrateLimitEnabled: true, dataUse: 'high' } };
+  bridge.call.mockResolvedValue(options([['fhd_1080', 3 * GB]]));
+  render(button());
+  open();
+  expect(await screen.findByText('High Quality selected')).toBeInTheDocument();
+});
+
+it('says when there is no bitrate limit', async () => {
+  bridge.downloads = { filter: { bitrateLimitEnabled: false, dataUse: 'balanced' } };
+  bridge.call.mockResolvedValue(options([['fhd_1080', 3 * GB]]));
+  render(button());
+  open();
+  expect(await screen.findByText('No bitrate limit')).toBeInTheDocument();
+});

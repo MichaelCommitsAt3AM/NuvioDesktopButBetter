@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { call, refreshFeature, useFeatureSnapshot } from '../../bridge';
 import { InlineError } from '../../components/Status';
 import { PageHeader } from '../../components/ui';
-import { BitrateCustomRows, BitrateScale, DataUseGrid, type DataUse } from './BitrateControls';
+import { BitrateCustomRows, DataUseGrid, ReleaseTypeScale, ResolutionSegments, releaseTypeSummary, splitReleaseTypes, type DataUse } from './BitrateControls';
 import { ResetRow, SettingsGroup, SettingsSection, SizeSection, SwitchRow } from './FilterSettingsShared';
 import './downloads.css';
 
@@ -12,8 +12,13 @@ export type DownloadFilter = {
   maxResolution: string; maxSizeBytes: number; showUnknownSizeStreams: boolean; allowedSources: string[]; minMaxSizeBytes: number; maxMaxSizeBytes: number;
   bitrateLimitEnabled: boolean; maxBitrateKbps: number; scaleBitrateByCodec: boolean; minMaxBitrateKbps: number; maxMaxBitrateKbps: number;
   dataUse?: DataUse; resolutions?: string[]; tierLimitsKbps?: Record<string, number>; levelKbps?: Record<string, number>; choicesKbps?: Record<string, number[]>;
+  previewLevelKbps?: Record<string, Record<string, number>>; releaseBandsKbps?: Record<string, number[]>; hevcBitrateFactor?: number;
 };
 type Snapshot = { filter: DownloadFilter };
+
+/** The resolutions the Data use card previews. Display only: the toggle never changes a setting. */
+const PREVIEW_TIERS = ['fhd_1080', 'uhd_4k'];
+const DEFAULT_BANDS: Record<string, number[]> = { fhd_1080: [4_000, 10_000, 20_000, 40_000], uhd_4k: [10_000, 30_000, 50_000, 90_000] };
 
 /** Pages that open the filter (Downloads) pass `{ returnTo }` so Back leads there instead of Settings. */
 export type DownloadFiltersLocationState = { returnTo?: string };
@@ -29,6 +34,7 @@ export function DownloadFiltersPage() {
   const filter = snapshot?.filter;
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [previewTier, setPreviewTier] = useState('fhd_1080');
   useEffect(() => { void refreshFeature('downloads').catch(e => setError(String(e))); }, []);
   const save = async (method: string, params = {}) => {
     setBusy(true); setError('');
@@ -38,6 +44,13 @@ export function DownloadFiltersPage() {
   };
   const dataUse = filter?.dataUse ?? 'balanced';
   const limits = filter?.tierLimitsKbps ?? {};
+  // 4K releases are nearly always HEVC, so with the HEVC / AV1 allowance on the 4K preview describes the HEVC limit.
+  const hevcFactor = filter?.hevcBitrateFactor ?? 0.6;
+  const describesHevc = !!filter?.scaleBitrateByCodec && previewTier === 'uhd_4k';
+  const typical = (kbps: number) => describesHevc ? kbps * hevcFactor : kbps;
+  const previewLimit = limits[previewTier] ?? (previewTier === 'fhd_1080' ? filter?.maxBitrateKbps ?? 0 : 0);
+  const bands = filter?.releaseBandsKbps?.[previewTier] ?? DEFAULT_BANDS[previewTier];
+  const previewLevels = Object.fromEntries(Object.entries(filter?.previewLevelKbps?.[previewTier] ?? filter?.levelKbps ?? {}).map(([level, kbps]) => [level, typical(kbps)]));
   return <div className="page settings-page download-filter-page">
     <Link to={returnTo ?? '/settings'} className="back-button settings-page-back" aria-label={returnTo ? 'Back' : 'Back to Settings'}><ArrowLeft /></Link>
     <PageHeader title="Download filter" />
@@ -49,12 +62,14 @@ export function DownloadFiltersPage() {
           <SwitchRow title="Limit by bitrate" description="Compares file size to runtime, so long films aren't penalised." checked={filter.bitrateLimitEnabled} disabled={busy} onChange={enabled => void save('downloads.filter.setBitrateLimitEnabled', { enabled })} />
           {filter.bitrateLimitEnabled && <>
             <div className="bitrate-card">
-              <DataUseGrid selected={dataUse} levelKbps={filter.levelKbps ?? {}} disabled={busy} onSelect={preset => void save('downloads.filter.setDataUse', { preset: preset.toUpperCase() })} />
+              <DataUseGrid selected={dataUse} levelKbps={previewLevels} disabled={busy} showTaglines onSelect={preset => void save('downloads.filter.setDataUse', { preset: preset.toUpperCase() })}
+                headerTrailing={<ResolutionSegments compact label="Preview resolution" options={PREVIEW_TIERS} selected={previewTier} onSelect={setPreviewTier} />} />
               {dataUse === 'custom' && <BitrateCustomRows heading="Largest bitrate · click to change" tiers={filter.resolutions ?? []} values={limits} choices={filter.choicesKbps ?? {}} disabled={busy}
                 onChange={(tier, kbps) => void save('downloads.filter.setTierBitrateKbps', { tier: tier.toUpperCase(), kbps })} />}
-              <BitrateScale kbps={limits.fhd_1080 ?? filter.maxBitrateKbps} />
+              <ReleaseTypeScale bands={bands} limitKbps={previewLimit} hevcLimitKbps={filter.scaleBitrateByCodec ? previewLimit * hevcFactor : null} keptKbps={typical(previewLimit)} />
+              <p className="release-type-summary">{releaseTypeSummary(splitReleaseTypes(bands, typical(previewLimit)), describesHevc)}</p>
             </div>
-            <SwitchRow title="Allow less for HEVC / AV1" description="HEVC and AV1 get a lower limit, since they look as good at less bitrate." checked={filter.scaleBitrateByCodec} disabled={busy} onChange={enabled => void save('downloads.filter.setScaleBitrateByCodec', { enabled })} />
+            <SwitchRow title="Allow less for HEVC / AV1" description="They look as good at less bitrate. The hollow marker shows their lower limit." checked={filter.scaleBitrateByCodec} disabled={busy} onChange={enabled => void save('downloads.filter.setScaleBitrateByCodec', { enabled })} />
           </>}
         </SettingsGroup>
       </SettingsSection>

@@ -168,3 +168,24 @@
 @media(prefers-reduced-motion:reduce){.bitrate-resolution-highlight{transition:none}}
 .bitrate-data-use-tile:disabled,.bitrate-resolution-segments button:disabled{cursor:default;opacity:.6}
 @media(max-width:650px){.bitrate-card,.filter-dropdown-row,.filter-selectable-row{padding-inline:16px}}
+.bitrate-data-use-header{display:flex;align-items:center;gap:12px}
+.bitrate-data-use-header .bitrate-card-heading{flex:1}
+.bitrate-data-use-tile span.bitrate-data-use-tagline{font-size:12px;line-height:16px}
+.bitrate-resolution-segments.compact{width:140px}
+.bitrate-resolution-segments.compact button{padding:6px 0;font-size:14px;line-height:20px}
+.release-type-scale{display:grid;gap:8px}
+.release-type-track{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5px;align-items:center;height:24px}
+.release-type-band{position:relative;height:10px;overflow:hidden;background:#ffffff2e}
+.release-type-band:first-child{border-radius:5px 0 0 5px}
+.release-type-band:last-of-type{border-radius:0 5px 5px 0}
+.release-type-band-fill{position:absolute;inset:0;background:var(--app-accent-gradient,var(--app-accent,#fff));background-size:400% 100%;transition:clip-path .3s ease}
+.release-type-marker{position:absolute;top:0;width:4px;height:24px;border-radius:2px;background:var(--text,#f5f7f8);transition:left .3s ease}
+.release-type-marker.hollow{box-sizing:border-box;border:1.5px solid var(--text,#f5f7f8);background:var(--settings-surface,#191919)}
+.release-type-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5px}
+.release-type-labels span{color:#969ca3;font-size:12px;font-weight:500;line-height:16px;text-align:center}
+.release-type-labels span.included{color:var(--text,#f5f7f8)}
+.release-type-summary{margin:0;color:#b8bec5;font-size:14px;line-height:20px}
+@media(prefers-reduced-motion:reduce){.release-type-band-fill,.release-type-marker{transition:none}}
+.quality-download-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.quality-download-header h2{margin:0}
+.quality-download-settings{color:#b8bec5}

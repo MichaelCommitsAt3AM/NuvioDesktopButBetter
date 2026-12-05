@@ -148,6 +148,23 @@ object DownloadsBridge {
                 }
             })
             put("choicesKbps", DataSaverBridge.choices(tiers))
+            // The Data use card's display-only 1080p / 4K preview: each level's limit per previewed
+            // resolution, and the typical bitrate range of each release type there (ReleaseTypeBands).
+            put("previewLevelKbps", buildJsonObject {
+                com.nuvio.app.features.downloads.DownloadFilterDesktopAccess.previewResolutions.forEach { tier ->
+                    put(tier.name.lowercase(), buildJsonObject {
+                        com.nuvio.app.features.downloads.DataUsePreset.levels.forEach {
+                            put(it.name.lowercase(), it.scale(DownloadFilterConfig.defaultTierBitrateKbps(tier)))
+                        }
+                    })
+                }
+            })
+            put("releaseBandsKbps", buildJsonObject {
+                com.nuvio.app.features.downloads.DownloadFilterDesktopAccess.previewResolutions.forEach { tier ->
+                    put(tier.name.lowercase(), JsonArray(com.nuvio.app.features.downloads.DownloadFilterDesktopAccess.releaseBandsKbps(tier).map { JsonPrimitive(it) }))
+                }
+            })
+            put("hevcBitrateFactor", com.nuvio.app.features.downloads.StreamCodec.HEVC.bitrateFactor)
         }
     }
 

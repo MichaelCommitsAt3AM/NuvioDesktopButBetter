@@ -80,7 +80,7 @@ Nuvio Desktop is a media client for browsing metadata, managing collections and 
 - TMDB enrichment preferences follow profiles across devices and platforms, including fresh installations. Kids profiles default to enrichment on, using their existing KidsScreen configuration; explicit opt-outs are preserved.
 
 - Provider accounts and API keys stay separate for each profile, including TorBox and Premiumize. Switching profiles reloads the correct credentials.
-- Every profile automatically includes the OpenSubtitles Pro add-on (no option when creating a profile; it can still be switched off in the add-on list). New independent, non-kids profiles also get the Nuvio catalog add-on. Kids-profile add-on selection disables Cinemeta, AIOMetadata and the Nuvio catalog add-on; the add-on sync card follows Kids settings.
+- Every profile automatically includes the OpenSubtitles Pro add-on, set up for English subtitles (no option when creating a profile; it can still be switched off in the add-on list). Profiles that had the add-on without its required setup, which returned no subtitles, are fixed automatically, and a copy you set up with other languages is kept. New independent, non-kids profiles also get the Nuvio catalog add-on. Kids-profile add-on selection disables Cinemeta, AIOMetadata and the Nuvio catalog add-on; the add-on sync card follows Kids settings.
 
 - Settings search finds file size limits and other result filters, handles common wording and small typos, and jumps to the matching control.
 - Cast and trailers stay in horizontal rows in the installed rewrite. Details poster rows use Home’s scroll arrows and rounded hover cards without three-dot buttons; trailer categories use the Kotlin-style menu with video counts.
@@ -139,6 +139,7 @@ Nuvio Desktop is a media client for browsing metadata, managing collections and 
 - The rewrite's native player handles Windows display-scaling differences so its controls and video appear after loading.
 - Windows playback repairs stuck video sizing without a fullscreen toggle, and Picture-in-Picture uses a window that matches the player's display scaling.
 - Turning subtitles off in the player keeps them off: the subtitle panel no longer re-selects the previous language when it is reopened.
+- The subtitle panel lists each subtitle by its language and source only, numbering several from the same source (English 1, English 2) instead of showing release names and technical labels.
 - The Connected Services result size filter uses separate minimum and maximum dropdowns with presets and a custom GB value.
 - Downloads publish progress less often, Home shows ready catalogs sooner, and artwork loading uses less background work.
 - Switching profiles shows Home content faster: add-on manifests and unchanged Home catalogs are cached and reused instead of re-downloaded.

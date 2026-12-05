@@ -17,7 +17,7 @@ import com.nuvio.app.features.profiles.normalizedAvatarUrl
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.AddonRow
 import com.nuvio.app.features.addons.withRecommendedSubtitles
-import com.nuvio.app.features.addons.RECOMMENDED_SUBTITLES_URL
+import com.nuvio.app.features.addons.isManagedSubtitlesUrl
 import com.nuvio.app.features.addons.isKidsConflictingAddon
 import com.nuvio.app.features.profiles.addonGroupRoot
 import com.nuvio.app.core.sync.ProfileSettingsSync
@@ -53,7 +53,7 @@ object ProfilesBridge {
             AddonRepository.flushPendingPushes()
             JsonArray(withRecommendedSubtitles(AddonRepository.readProfileAddonSnapshot(profile.profileIndex)).map { row -> buildJsonObject {
                 put("url", row.url); put("name", row.name?.takeIf { it.isNotBlank() } ?: row.url)
-                put("enabled", row.enabled); put("kidsConflicting", isKidsConflictingAddon(row)); put("recommended", row.url == RECOMMENDED_SUBTITLES_URL)
+                put("enabled", row.enabled); put("kidsConflicting", isKidsConflictingAddon(row)); put("recommended", isManagedSubtitlesUrl(row.url))
             } })
         }
         "profiles.delete" -> delete(params)

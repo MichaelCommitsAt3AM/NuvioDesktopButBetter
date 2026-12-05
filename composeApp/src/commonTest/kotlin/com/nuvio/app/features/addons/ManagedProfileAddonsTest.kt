@@ -48,6 +48,34 @@ class ManagedProfileAddonsTest {
         assertEquals(0, withRecommendedSubtitles(listOf(legacy) + withRecommendedSubtitles(emptyList())).count { it.url.contains("opensubtitles-v3") })
     }
 
+    @Test fun recommendedSubtitlesUrlIsConfigured() {
+        assertTrue(RECOMMENDED_SUBTITLES_URL != "https://opensubtitlesv3-pro.dexter21767.com/manifest.json")
+        assertTrue(RECOMMENDED_SUBTITLES_URL.startsWith("https://opensubtitlesv3-pro.dexter21767.com/eyJ"))
+    }
+
+    @Test fun unconfiguredProIsReplacedInPlaceKeepingItsState() {
+        val bare = AddonRow("https://opensubtitlesv3-pro.dexter21767.com/manifest.json", "opensubtitles PRO", enabled = false, sortOrder = 0)
+        val rows = withRecommendedSubtitles(listOf(bare, stream))
+        assertEquals(listOf(AddonRow(RECOMMENDED_SUBTITLES_URL, "OpenSubtitles Pro", enabled = false, sortOrder = 0), stream), rows)
+        assertEquals(rows, withRecommendedSubtitles(rows))
+    }
+
+    @Test fun bothLegacyRowsCollapseIntoOneRecommendedRow() {
+        val bare = AddonRow("https://opensubtitlesv3-pro.dexter21767.com/manifest.json", "opensubtitles PRO", sortOrder = 0)
+        val v3 = AddonRow("https://opensubtitles-v3.strem.io/manifest.json", "OpenSubtitles v3", sortOrder = 1)
+        val rows = withRecommendedSubtitles(listOf(bare, v3, stream))
+        assertEquals(listOf(RECOMMENDED_SUBTITLES_URL, stream.url), rows.map { it.url })
+    }
+
+    @Test fun userConfiguredProIsKeptAndLegacyRowsAreDropped() {
+        val custom = AddonRow("https://opensubtitlesv3-pro.dexter21767.com/eyJsYW5ncyI6WyJmcmVuY2giXX0=/manifest.json", "opensubtitles PRO", sortOrder = 2)
+        val bare = AddonRow("https://opensubtitlesv3-pro.dexter21767.com/manifest.json", "opensubtitles PRO", sortOrder = 0)
+        assertEquals(listOf(stream, custom), withRecommendedSubtitles(listOf(bare, stream, custom)))
+        assertTrue(isManagedSubtitlesUrl(custom.url))
+        assertTrue(isManagedSubtitlesUrl(bare.url))
+        assertEquals(false, isManagedSubtitlesUrl(stream.url))
+    }
+
     @Test fun kidsConflictsRecognizeConfiguredUrlsAndCustomNames() {
         assertTrue(isKidsConflictingAddon(AddonRow("https://v3-cinemeta.strem.io/manifest.json", "Renamed")))
         assertTrue(isKidsConflictingAddon(AddonRow("https://aiometadata.elfhosted.com/stremio/config/manifest.json", "Renamed")))

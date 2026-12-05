@@ -314,7 +314,7 @@ object AddonRepository {
         if (state.profileLoadPending) return
         if (!AuthRepository.state.value.isAnonymous && state.profileLoadError != null) return
         AddonStorage.markAddonDefaultsSeeded(profileId)
-        if (state.addons.any { it.manifestUrl != RECOMMENDED_SUBTITLES_URL }) return
+        if (state.addons.any { !isManagedSubtitlesUrl(it.manifestUrl) }) return
         log.i { "seedDefaultAddonsIfEmpty() — installing ${DEFAULT_ADDON_URLS.size} default add-on(s) for profile $profileId" }
         DEFAULT_ADDON_URLS.forEach { url ->
             when (val outcome = addAddon(url)) {

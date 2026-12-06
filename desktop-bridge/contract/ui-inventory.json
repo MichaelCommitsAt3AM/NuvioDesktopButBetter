@@ -1,10 +1,10 @@
 {
-  "baseline": "04c94b54334c6ad2a1b18f48393d2a31e0dda2fc",
+  "baseline": "ba5fa773593395ea17485427c656dfc0e2538ac2",
   "description": "Source inventory, not a reachability proof. Desktop policy/conditions must be audited in the companion checklist. Regenerate after upstream merges and review added/changed controls.",
   "entries": [
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/AppGate.kt",
-      "sha256": "56ceb50c4b29e59424153a6a830a445a4224bb135fa656fc0888b25f19fecef1",
+      "sha256": "1b5ddaef811ff5578b51f97ffa0746aabf56493fc229e2494f7e568164cd0145",
       "composables": [
         "AppGate"
       ],
@@ -15,6 +15,8 @@
         "onBack",
         "onEditProfile",
         "onGoBack",
+        "onHoverColorChange",
+        "onLoadingShown",
         "onMainContentMountChanged",
         "onMainContentVisibleChanged",
         "onNavigate",
@@ -29,9 +31,10 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt",
-      "sha256": "b6c82b5bdc0370da6dc5207fa5529db778ec511a4b949ec5ffb486a1fc2a330a",
+      "sha256": "34449d87e8a3e590f398697858cc408c3c8df69b0bb93058a830c2148eea424b",
       "composables": [
-        "MainTabsDestination"
+        "MainTabsDestination",
+        "DesktopHoverSidebarHost"
       ],
       "actions": [
         "onAddProfileRequested",
@@ -132,7 +135,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/AsyncImage.kt",
-      "sha256": "c9261f2ef2f430c879f03401ac305b32f59792fcfbd840770fca7b4bd8338a87",
+      "sha256": "bdcc0b3c7343d6caf6679bc4c0d3955281738ee0c8127e602f6b93fd68d53263",
       "composables": [
         "NuvioAsyncImage"
       ],
@@ -170,7 +173,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/CardDepthEffect.kt",
-      "sha256": "eed47ea969c317c1a97e3c0e8a78501eeaf9ae30931a52a5e8091ee49a45229f",
+      "sha256": "c2637a479619e6e7c9fec44d5792aa2d873a6b1e05d21f0135197dc7b2bfe6ea",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -202,7 +205,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt",
-      "sha256": "acb9969a62c9ed5abfed8e6d469a519a5d597c1506c790dadc43e2fe53d79cc3",
+      "sha256": "dc5c4867bb47a531bca8cbe6c97dcc13114f3cb1f72529b523d524cceaeea478",
       "composables": [
         "NuvioScreen",
         "NuvioSurfaceCard",
@@ -292,6 +295,13 @@
       "referencedLabels": []
     },
     {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/DesktopCardPrefetchOptions.kt",
+      "sha256": "fa5bce24951ed09cb32f83a818a688559e4c16ec9b7bbbe1318a6c111faef2a8",
+      "composables": [],
+      "actions": [],
+      "referencedLabels": []
+    },
+    {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/DesktopFlingBehavior.kt",
       "sha256": "e60681a7dd2d65792385f7e1fe508f520af45aadbde29ff55142595bf6c61bbf",
       "composables": [],
@@ -300,7 +310,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/DesktopNavigationBar.kt",
-      "sha256": "7a2e08922fc3ccfe9bf8c894abd248d0eb5382c00e20562616e65718f123d25a",
+      "sha256": "63ac7ed0a4918992f51f5947cbf32c6cdf3739281ecb533f3b9bb4f0c03a4254",
       "composables": [
         "DesktopNavigationBar"
       ],
@@ -356,7 +366,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/DropdownChip.kt",
-      "sha256": "8bddda562557d538e560887a093c0323072e8a2496ac2c5b533d72fc8ab6c6f5",
+      "sha256": "48c61ce6086b9183645e73a19203b2b20d7db6d5be4880498b7fff0c15af23e8",
       "composables": [
         "NuvioDropdownChip",
         "NuvioDropdownOptionsSheet"
@@ -548,14 +558,14 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/NuvioFocusable.kt",
-      "sha256": "077bb95ccdded75612e852a06474e33f18f7913866cd6b0adddc006432c2fc76",
+      "sha256": "56994e64e9eba167ee9ccbf98e57e5c6bad71aa23e41b891a06334f547a5e814",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/NuvioImageRequest.kt",
-      "sha256": "508d6ee6362aa505a3654b79640b435c49e7c91f92d87df34d2e5be3c8918297",
+      "sha256": "1323183a69f43bf5676b9fceb24583e4fed41fb315f02e766aa23f1786c8b237",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -628,7 +638,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterActionSheet.kt",
-      "sha256": "c53669775122231e03bb30a7b6079cb5b44baf14447ce41f647ada3f3ee41188",
+      "sha256": "7588cf8d1712dd9245c80ebcbb0666c38776f74b0b4b4be448ee75349066ef38",
       "composables": [
         "NuvioWatchedBadge",
         "NuvioAnimatedWatchedBadge"
@@ -647,14 +657,14 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleCompose.kt",
-      "sha256": "2aafa8f2ae7c22bb97915c97d877facafaaf1dfc6fbcf52aea59988d2c7c6c38",
+      "sha256": "bb089274e3f9cbbf29ba6d7560f867a55f6fe7791cc17f461fbafefaaf196e2c",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt",
-      "sha256": "12a250457cb3feeedbd83e2d922e40da66ef0b4cad36cdb3a2a7ca315a2a6236",
+      "sha256": "7305d80ce00b1e63872607cce27ac5310efa497d0165ad64c22f0189410d67c6",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -675,7 +685,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterLift.kt",
-      "sha256": "1cabac84a24e724610c8158efa8d7dc336eb04997ff1c5bf0776a4fb4d5d8fcf",
+      "sha256": "dd28220f183b9149f72eccdf735059967f60f21b394d187d61318394e4bd4e90",
       "composables": [],
       "actions": [
         "onClick",
@@ -695,7 +705,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterZoomActionOverlay.kt",
-      "sha256": "860bcacb748657629f512642eed02a2fb174ba07155b1bdcf6582715475fd3d5",
+      "sha256": "9f777f62046beff20b4889f0b7100a088b286420a63ab29acf66c6eb42a5524c",
       "composables": [
         "NuvioPosterZoomActionOverlay",
         "PosterZoomMenuRow"
@@ -763,7 +773,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/ShelfComponents.kt",
-      "sha256": "fb538d1dea54bab4e7278ca9e0272c3e4b0df9d1d1e25a5b3e92adc62086dbe2",
+      "sha256": "9b86491f1f4383e1e33b33edcbed3fa39479be68d043730963198428d6e5169f",
       "composables": [
         "NuvioAnimatedShelfPageControl",
         "NuvioShelfPageControl",
@@ -950,7 +960,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt",
-      "sha256": "8e31b3d0a1eb2e7b0dddb35b13a1528ea78ebe651f94085b804d4ac8c72afe2a",
+      "sha256": "fb61e4a2c44137630d3d034d8513477f1958d119cb5bc02e2bc229a680638b3d",
       "composables": [
         "AddonsScreen",
         "AddonsSettingsPageContent",
@@ -961,6 +971,7 @@
         "AddAddonCard",
         "EmptyStateCard",
         "InstalledAddonCard",
+        "BuiltInUsenetAddonCard",
         "AddonIconBadge"
       ],
       "actions": [
@@ -978,6 +989,7 @@
         "onMoveDownClick",
         "onMoveUpClick",
         "onRefreshClick",
+        "onTurnOn",
         "onValueChange"
       ],
       "referencedLabels": [
@@ -1024,7 +1036,9 @@
         "addons_section_installed",
         "addons_section_overview",
         "addons_summary_id_rules",
-        "addons_version_format"
+        "addons_version_format",
+        "usenet_builtin_addon_desc",
+        "usenet_builtin_addon_title"
       ]
     },
     {
@@ -1048,6 +1062,13 @@
         "addons_tracking_consent_checkbox",
         "addons_tracking_consent_title"
       ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/audiosync/DialogueSpotPlanner.kt",
+      "sha256": "cdc8fc7779e13e43eea6bdd9f973c8850847e766d113bb38938da0106c0b0d64",
+      "composables": [],
+      "actions": [],
+      "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/auth/AuthScreen.kt",
@@ -1176,14 +1197,14 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncAssDialogueFilter.kt",
-      "sha256": "24a29e58e94730dbae28771dfb5f01ff8d86de4198a6adff560e003c6a3b6f7c",
+      "sha256": "c5c63767c6d9a2434c63f685697a181ed2df897e444bff1dfe20c699ad0bfb0d",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt",
-      "sha256": "571ccbaf37b9e17ea5d3ba82d5d4b1aa90b8ad30660c7567e5c9c60fde8cba69",
+      "sha256": "1816d6e66ba9e016b6e796cb4f2650c1e78bb454284e40fb27458908455d4d98",
       "composables": [
         "CatalogScreen",
         "CatalogHeader",
@@ -1551,7 +1572,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/collection/FolderDetailScreen.kt",
-      "sha256": "e863faa74807214c41766140a22b158b79a2c2732c82a2babe794a941cace24f",
+      "sha256": "7e38bd6caf2bea8314913ad0dd7e4e235ac3363ce135ce802118927a03e4f964",
       "composables": [
         "FolderDetailScreen",
         "MobileFolderDetailContent",
@@ -1581,7 +1602,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt",
-      "sha256": "f4aa4414bec1d680736d84ac4818c08d1d773a190333c418bb0e9f4a80fb7248",
+      "sha256": "8d80413e54818464ceb95d6d9633b44ee314c6903c1eb81e58cc06b0b1936c9b",
       "composables": [
         "MetaDetailsScreen",
         "DetailSectionContainer",
@@ -1709,7 +1730,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/PersonDetailScreen.kt",
-      "sha256": "76e096760fa359cf1d454542458e49e385fcccae80bdf14060720107a9b23840",
+      "sha256": "b3ab631d4fca41bb52dccb6b183a3ca6db7b65cc2f71ab9a0c2794b6a0e7bcf3",
       "composables": [
         "PersonDetailScreen",
         "PersonDetailContent",
@@ -1751,7 +1772,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/TmdbEntityBrowseScreen.kt",
-      "sha256": "7a6cf77ce80b6249905d0171a860cc47463336ecc3ccbbaf926c1ec714cc4723",
+      "sha256": "d38f26a387e9993e30daaa9c8beb6ee3ef5d25658481b31197d08b118d54a887",
       "composables": [
         "TmdbEntityBrowseScreen",
         "EntityBrowseContent",
@@ -1793,7 +1814,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/CommentDetailSheet.kt",
-      "sha256": "68bf005385f2dda449990851ea48e0efb5e8854fe2dd07efe5182c9e08267553",
+      "sha256": "afe6620ffb48fd58fb147d64714e37a8b63ee1acde41037d81b7b38af0fa4ab4",
       "composables": [
         "CommentDetailSheet",
         "CommentDetailChip"
@@ -1992,7 +2013,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt",
-      "sha256": "4669ddff81027f2750d5ab762c43481f7efbe214330e45fc5d3399e155844d24",
+      "sha256": "5ffbddbaa25b5bde146783e59af3effe0cd726aa9b01f938ea77d1856076146d",
       "composables": [
         "HomeScreen"
       ],
@@ -2058,7 +2079,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt",
-      "sha256": "14e2956759323da7cd4578a94cdf6740cdbcb334aafa889cfa712bcce843f407",
+      "sha256": "0cc54383f77ef2e4d46a74164b4544c9dfd6d66a884824de5adbfc9b0c593710",
       "composables": [
         "LibraryScreen",
         "CloudLibrarySearchField",
@@ -2248,14 +2269,16 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/AudioTrackModal.kt",
-      "sha256": "a9e0932f296338e85d739c6da4bd69ed44b23b440cb9b4e4c8f1ff0c99cf0756",
+      "sha256": "46c6db92a708a86e0e38f0bbbddc9f7e0ff57adc42d7374ab6fd0924a9b3a8c4",
       "composables": [
         "AudioTrackModal",
         "AudioTracksHeader",
         "NoAudioTracksText",
         "CenterMixSection",
+        "NightModeSection",
         "AudioAmplificationSection",
         "AudioToggleChip",
+        "AudioChip",
         "AudioDelaySection",
         "AudioTrackRow"
       ],
@@ -2275,6 +2298,8 @@
         "onKeepAudioAmplificationChanged",
         "onKeepChanged",
         "onLevelChanged",
+        "onModeChanged",
+        "onNightModeChanged",
         "onTrackSelected",
         "onValueChange"
       ],
@@ -2284,8 +2309,13 @@
         "compose_player_audio_delay",
         "compose_player_audio_tracks",
         "compose_player_center_mix",
+        "compose_player_night_mode",
         "compose_player_no_audio_tracks_available",
-        "compose_player_reset"
+        "compose_player_reset",
+        "settings_playback_night_mode_light",
+        "settings_playback_night_mode_medium",
+        "settings_playback_night_mode_off",
+        "settings_playback_night_mode_strong"
       ]
     },
     {
@@ -2487,7 +2517,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenContent.kt",
-      "sha256": "ec12edb4d57396be6a32f63617b73640a857e8d6f6f9475820c720f613bfdf4c",
+      "sha256": "a1852f1988637ce32bdb6639e8289eb28ebf95e02062d157a11f2b837a99db97",
       "composables": [
         "PlayerScreenContent"
       ],
@@ -2508,12 +2538,13 @@
         "parental_severity_mild",
         "parental_severity_moderate",
         "parental_severity_severe",
-        "parental_violence"
+        "parental_violence",
+        "player_error_source_error_clip"
       ]
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenModalHosts.kt",
-      "sha256": "c8c05575a5c5b37567a1d9c90b125c01967c0ba081c4d0234cedf1c98e44859c",
+      "sha256": "f0548421c620cf188276e1ae0b66cd5b25d00505e41f0aa975136d15a2b59730",
       "composables": [
         "PlayerScreenModalHosts"
       ],
@@ -2546,6 +2577,7 @@
         "onNextEpisodeAutoPlayCountdownChanged",
         "onNextEpisodeAutoPlaySearchingChanged",
         "onNextEpisodeAutoPlaySourceNameChanged",
+        "onNightModeChanged",
         "onP2pEpisodeStreamSelected",
         "onP2pSourceStreamSelected",
         "onPendingP2pSwitchChanged",
@@ -2593,7 +2625,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeAudioPreferences.kt",
-      "sha256": "409fa4b5ccad0ab3aa4de8f9dc7b567f7760a8b8ed4dff21e322b936287d8864",
+      "sha256": "fe516d9d783ec5e49b4c1494c22abc1488bdf1a2538929ca44e0608a593f135c",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -2607,7 +2639,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeEffects.kt",
-      "sha256": "8187553f7195e58647044b8babd19b62c55dc191b8679d5e44a251c4c0e4c1b8",
+      "sha256": "300fd02b0d95acf0bc61dd4c5bc4a15cad510cdb6a7eb3e24ef715cb203018a4",
       "composables": [],
       "actions": [],
       "referencedLabels": [
@@ -2640,6 +2672,13 @@
         "compose_player_seek_feedback_forward",
         "compose_player_volume_level"
       ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeNightMode.kt",
+      "sha256": "a4ba06d92d937bba20d7c38ed2f51c26f01d6da1feb077d5cc66e6dd8e91f54b",
+      "composables": [],
+      "actions": [],
+      "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeParty.kt",
@@ -2753,7 +2792,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeSourceActions.kt",
-      "sha256": "83c478ecfbba61ba0082e68ab4a660b29d251abad6d5b5e4274e0e51796021db",
+      "sha256": "c708955340508ba62c90f25412ff7d46b5e794e369ff40c36f4511037260841c",
       "composables": [],
       "actions": [
         "onCountdownChanged",
@@ -2773,14 +2812,14 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeSourceFallback.kt",
-      "sha256": "f81349354851f261040f5f166fbec3776cd2e83b9ec07de85edba3795744be40",
+      "sha256": "c9498e87c6ebbfaf3d95c76b298f767ff250de509e58a301523537c9a247b37c",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt",
-      "sha256": "b84a730eda106af95ae71277b97e8456c0cd7e51446f1174fa78c8dff62d72ae",
+      "sha256": "8d9ff81b7b89bd11fbf024f81e6f0d50547bc7db241f3aa59daa5d0e0f877fbf",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -2805,7 +2844,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt",
-      "sha256": "4d3182d164a7654569f083c5afbd4eeaec99fa8060f6f0fcea5c1524669110d5",
+      "sha256": "17682ea2f7ed9455b6697de8f6895ec85a074abc151ff9e233b8dcd07272c4d8",
       "composables": [],
       "actions": [
         "onAddonSubtitleSelected",
@@ -2848,6 +2887,7 @@
         "onNextEpisodeAutoPlaySearchingChanged",
         "onNextEpisodeAutoPlaySourceNameChanged",
         "onNextEpisodeClick",
+        "onNightModeChanged",
         "onOpenInExternalPlayer",
         "onP2pEpisodeStreamSelected",
         "onP2pSourceStreamSelected",
@@ -2906,6 +2946,12 @@
         "action_switch",
         "addon_title",
         "autosync_label_synced",
+        "autosync_status_failed",
+        "autosync_status_in_progress",
+        "autosync_status_no_fit",
+        "autosync_status_no_reference",
+        "autosync_status_not_needed",
+        "autosync_status_synced",
         "cd_stream_info",
         "collections_tab_all",
         "compose_action_off",
@@ -3007,6 +3053,7 @@
         "submit_intro_start_time_label",
         "submit_intro_title",
         "subtitle_background_opacity",
+        "subtitle_customize_ass",
         "subtitle_font",
         "subtitle_font_import",
         "subtitle_font_import_error",
@@ -3078,7 +3125,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/SubtitleModal.kt",
-      "sha256": "e227fe8f119104f408b3b32e18f6552d2b949d6539f3b150550f128f8dbb2c57",
+      "sha256": "4f73ae0efbb3bbeaa40331ea06917b506ed9499ebf8e9d5d15d69ff9906cc533",
       "composables": [
         "SubtitleModal",
         "SubtitleRail",
@@ -3247,7 +3294,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/profiles/ProfileSelectionScreen.kt",
-      "sha256": "4243eb2d110c5eef793393d954b217d25e7aafdcd36d2184b79d508554817bab",
+      "sha256": "f0db8ab27831c1fd70b9042fd6d3ede2fca42fd94e4835809dc3b385aa8cab54",
       "composables": [
         "ProfileSelectionScreen",
         "ProfileAvatarCard",
@@ -3261,6 +3308,7 @@
         "onDismiss",
         "onEditProfile",
         "onHoverChange",
+        "onHoverColorChange",
         "onPinRequired",
         "onProfileClick",
         "onProfileSelected",
@@ -3779,7 +3827,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/HoverPreviewSettingsPage.kt",
-      "sha256": "23a2b81481b762a2a215a1a58984b93431b5f46df119de05d2e70f0acc101c2a",
+      "sha256": "1a93e0c2ad6bfe4143d0dccbc0f707b3309d7ead44bfd33a6b04ad7e4965b67b",
       "composables": [
         "HoverPreviewDelaySlider",
         "HoverPreviewTrailerStartSlider"
@@ -3790,6 +3838,8 @@
         "onValueChangeFinished"
       ],
       "referencedLabels": [
+        "settings_home_hero_trailer_enabled",
+        "settings_home_hero_trailer_enabled_description",
         "settings_hover_preview_delay",
         "settings_hover_preview_delay_description",
         "settings_hover_preview_delay_value",
@@ -3808,22 +3858,25 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/IntegrationsSettingsPage.kt",
-      "sha256": "ca4ec81abe6a6418477183515b4cb6a400f4a0d7b86a82963c77c6fdb56603f4",
+      "sha256": "4acb1472b242a2821317189b785614c7b9440a1ebdccae755a8fc91f24f3e82b",
       "composables": [],
       "actions": [
         "onClick",
         "onDebridClick",
         "onMdbListClick",
-        "onTmdbClick"
+        "onTmdbClick",
+        "onUsenetClick"
       ],
       "referencedLabels": [
         "compose_settings_page_debrid",
         "compose_settings_page_mdblist_ratings",
         "compose_settings_page_tmdb_enrichment",
+        "compose_settings_page_usenet",
         "settings_integrations_debrid_description",
         "settings_integrations_mdblist_description",
         "settings_integrations_section_title",
-        "settings_integrations_tmdb_description"
+        "settings_integrations_tmdb_description",
+        "settings_integrations_usenet_description"
       ]
     },
     {
@@ -3886,7 +3939,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LicensesAttributionsPage.kt",
-      "sha256": "e0278d8cfc4efe259f5a74d2910a63f0098db2084a507be34d5866768577c1b9",
+      "sha256": "1cca2f30e0f947fb406ff17e987d80c42efee9520f49ebd5dae2027f4ad995c6",
       "composables": [
         "LicensesAttributionsSettingsScreen",
         "LicensesAttributionsBody",
@@ -3906,6 +3959,9 @@
       "referencedLabels": [
         "app_brand_name",
         "compose_settings_page_licenses_attributions",
+        "licenses_attributions_audio_sync_body",
+        "licenses_attributions_audio_sync_license",
+        "licenses_attributions_audio_sync_title",
         "settings_licenses_attributions_exoplayer_body",
         "settings_licenses_attributions_exoplayer_license",
         "settings_licenses_attributions_exoplayer_title",
@@ -3940,7 +3996,10 @@
         "settings_licenses_attributions_torbox_body",
         "settings_licenses_attributions_torbox_title",
         "settings_licenses_attributions_trakt_body",
-        "settings_licenses_attributions_trakt_title"
+        "settings_licenses_attributions_trakt_title",
+        "settings_licenses_attributions_usenet_body",
+        "settings_licenses_attributions_usenet_license",
+        "settings_licenses_attributions_usenet_title"
       ]
     },
     {
@@ -4160,7 +4219,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackSettingsDialogs.kt",
-      "sha256": "90e5893dd9a2f52cde370c233d2eb5c9866c46c181347161906d6ca78496ee91",
+      "sha256": "090ffcaf0fa4c40689b98cf2741711127b48cc094dc7a82d9e36a1b308a2032b",
       "composables": [
         "LanguageSelectionDialog"
       ],
@@ -4505,7 +4564,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt",
-      "sha256": "4167db81160420a2c6b76ea780a2ea552a202032516ec60b08fcf81332725bb5",
+      "sha256": "8b8f77a16e961be94f89582c85954ef07acdb0b3fcf06fab8bb662f4d998ab30",
       "composables": [
         "SettingsScreen",
         "MobileSettingsScreen",
@@ -4525,6 +4584,7 @@
         "onCommentsEnabledChange",
         "onContinueWatchingClick",
         "onDebridClick",
+        "onDiagnosticsClick",
         "onExternalBack",
         "onHomescreenClick",
         "onHoverPreviewClick",
@@ -4542,6 +4602,8 @@
         "onRequestedPageConsumed",
         "onReveal",
         "onServerClick",
+        "onSortingClick",
+        "onStatsClick",
         "onStreamsClick",
         "onSupportersContributorsClick",
         "onSwitchProfile",
@@ -4550,6 +4612,7 @@
         "onTestUpdateBannerClick",
         "onThemeSelected",
         "onTmdbClick",
+        "onUsenetClick",
         "onWatchPartyClick"
       ],
       "referencedLabels": [
@@ -4922,6 +4985,520 @@
       ]
     },
     {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/UsenetDiagnosticsPage.kt",
+      "sha256": "8b2316f194a2b6c1e677ce65c91972fd145c8d4b15649103c98dc553f880209e",
+      "composables": [
+        "DiagnosticsColumn",
+        "DiagnosticRow",
+        "Note"
+      ],
+      "actions": [],
+      "referencedLabels": [
+        "usenet_diag_archive",
+        "usenet_diag_bind_time",
+        "usenet_diag_body_time",
+        "usenet_diag_boot",
+        "usenet_diag_cache",
+        "usenet_diag_cancelled",
+        "usenet_diag_decoder",
+        "usenet_diag_downloads",
+        "usenet_diag_empty",
+        "usenet_diag_engine",
+        "usenet_diag_first_bytes",
+        "usenet_diag_handoff",
+        "usenet_diag_head_ready",
+        "usenet_diag_head_tail_ready",
+        "usenet_diag_headers_time",
+        "usenet_diag_hits",
+        "usenet_diag_index_time",
+        "usenet_diag_io_time",
+        "usenet_diag_joins",
+        "usenet_diag_limited_connections",
+        "usenet_diag_lookup_time",
+        "usenet_diag_memory",
+        "usenet_diag_not_applicable",
+        "usenet_diag_nzb",
+        "usenet_diag_nzb_busy",
+        "usenet_diag_nzb_cache",
+        "usenet_diag_nzb_cancelled",
+        "usenet_diag_nzb_disk_error",
+        "usenet_diag_nzb_expired",
+        "usenet_diag_nzb_hit",
+        "usenet_diag_nzb_invalid",
+        "usenet_diag_nzb_miss",
+        "usenet_diag_nzb_not_saved",
+        "usenet_diag_nzb_notes",
+        "usenet_diag_nzb_oversized",
+        "usenet_diag_nzb_saved",
+        "usenet_diag_nzb_size",
+        "usenet_diag_nzb_stages",
+        "usenet_diag_nzb_write",
+        "usenet_diag_off",
+        "usenet_diag_on",
+        "usenet_diag_overlap",
+        "usenet_diag_parse_time",
+        "usenet_diag_player",
+        "usenet_diag_prefetch",
+        "usenet_diag_prefetch_partial",
+        "usenet_diag_provider_first",
+        "usenet_diag_provider_setup",
+        "usenet_diag_range_wait",
+        "usenet_diag_reused",
+        "usenet_diag_selection",
+        "usenet_diag_session",
+        "usenet_diag_tail_ready",
+        "usenet_diag_total",
+        "usenet_diag_when",
+        "usenet_fast_mkv",
+        "usenet_fast_nzb",
+        "usenet_last_startup"
+      ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/UsenetProviderTuneDialog.kt",
+      "sha256": "cf06facca003364c0e994004c2826ec066d58b8fd688db15397426b3c1c92f65",
+      "composables": [
+        "ProviderTuneDialog",
+        "Summary",
+        "Body"
+      ],
+      "actions": [
+        "onApplied",
+        "onClick",
+        "onDismiss",
+        "onDismissRequest"
+      ],
+      "referencedLabels": [
+        "usenet_cancel",
+        "usenet_provider_tune_again",
+        "usenet_provider_tune_apply",
+        "usenet_provider_tune_close",
+        "usenet_provider_tune_connections_running",
+        "usenet_provider_tune_data",
+        "usenet_provider_tune_data_warning",
+        "usenet_provider_tune_fastest",
+        "usenet_provider_tune_intro",
+        "usenet_provider_tune_limit",
+        "usenet_provider_tune_limit_running",
+        "usenet_provider_tune_missing",
+        "usenet_provider_tune_no_limit",
+        "usenet_provider_tune_over_limit",
+        "usenet_provider_tune_port_running",
+        "usenet_provider_tune_preparing",
+        "usenet_provider_tune_reading",
+        "usenet_provider_tune_recommended",
+        "usenet_provider_tune_start",
+        "usenet_provider_tune_stop",
+        "usenet_provider_tune_stopped",
+        "usenet_provider_tune_test_data",
+        "usenet_provider_tune_title",
+        "usenet_provider_tune_too_slow",
+        "usenet_provider_tune_unchanged"
+      ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/UsenetSettingsPage.kt",
+      "sha256": "888d7e43e8d1aa2581f57cb9394613ed01afe05f9c9d0bf5d1118f41abd590f0",
+      "composables": [
+        "UsenetChoiceDialog",
+        "SourcesLabel",
+        "EmptyLine",
+        "ChoiceRow",
+        "Switch"
+      ],
+      "actions": [
+        "onCheckedChange",
+        "onClick",
+        "onDiagnosticsClick",
+        "onDismiss",
+        "onSave",
+        "onSelect",
+        "onSortingClick",
+        "onSources",
+        "onStatsClick",
+        "onTurnOn"
+      ],
+      "referencedLabels": [
+        "usenet_add_indexer",
+        "usenet_add_provider",
+        "usenet_automatic",
+        "usenet_available_first",
+        "usenet_available_first_description",
+        "usenet_balanced",
+        "usenet_builtin_description",
+        "usenet_builtin_enabled",
+        "usenet_cache_nzb",
+        "usenet_cache_nzb_description",
+        "usenet_connections",
+        "usenet_connections_description",
+        "usenet_days",
+        "usenet_download_user_agent",
+        "usenet_exclude_full_disc",
+        "usenet_exclude_full_disc_description",
+        "usenet_exclude_low_quality",
+        "usenet_fallback",
+        "usenet_fallback_description",
+        "usenet_fallback_max_attempts",
+        "usenet_fallback_max_attempts_description",
+        "usenet_fast_mkv",
+        "usenet_fast_mkv_description",
+        "usenet_fast_nzb",
+        "usenet_fast_nzb_description",
+        "usenet_gb",
+        "usenet_hide_duplicates",
+        "usenet_hide_duplicates_description",
+        "usenet_hole_filling",
+        "usenet_hole_filling_description",
+        "usenet_indexer_fallback",
+        "usenet_indexer_fallback_description",
+        "usenet_indexer_hits_left",
+        "usenet_indexer_left",
+        "usenet_indexer_paused",
+        "usenet_indexer_problem_auth",
+        "usenet_indexer_problem_response",
+        "usenet_indexer_problem_unreachable",
+        "usenet_indexer_results",
+        "usenet_indexer_results_description",
+        "usenet_last_startup",
+        "usenet_last_startup_none",
+        "usenet_last_startup_summary",
+        "usenet_low_memory",
+        "usenet_max_age",
+        "usenet_max_consecutive_missing",
+        "usenet_max_consecutive_missing_description",
+        "usenet_max_missing_articles",
+        "usenet_max_missing_articles_description",
+        "usenet_max_size",
+        "usenet_min_resolution",
+        "usenet_no_limit",
+        "usenet_prefetch_results",
+        "usenet_prefetch_results_description",
+        "usenet_prewarm",
+        "usenet_prewarm_description",
+        "usenet_priority_value",
+        "usenet_profile",
+        "usenet_profile_description",
+        "usenet_progressive_results",
+        "usenet_progressive_results_description",
+        "usenet_provider_summary",
+        "usenet_ranking_any_language",
+        "usenet_ranking_balanced",
+        "usenet_ranking_balanced_desc",
+        "usenet_ranking_best",
+        "usenet_ranking_best_desc",
+        "usenet_ranking_custom",
+        "usenet_ranking_custom_desc",
+        "usenet_ranking_customize",
+        "usenet_ranking_customize_desc",
+        "usenet_ranking_dual_audio",
+        "usenet_ranking_hd_sdr",
+        "usenet_ranking_hd_sdr_desc",
+        "usenet_ranking_language",
+        "usenet_ranking_language_hint",
+        "usenet_ranking_multi_audio",
+        "usenet_ranking_original",
+        "usenet_ranking_original_desc",
+        "usenet_ranking_smaller",
+        "usenet_ranking_smaller_desc",
+        "usenet_ranking_title",
+        "usenet_read_ahead",
+        "usenet_read_ahead_description",
+        "usenet_result_limit",
+        "usenet_result_limit_description",
+        "usenet_search_user_agent",
+        "usenet_section_diagnostics",
+        "usenet_section_indexers",
+        "usenet_section_none",
+        "usenet_section_playback",
+        "usenet_section_providers",
+        "usenet_section_search",
+        "usenet_self_hosted",
+        "usenet_self_hosted_description",
+        "usenet_show_release_names",
+        "usenet_show_release_names_description",
+        "usenet_sort_indexer",
+        "usenet_sort_largest",
+        "usenet_sort_newest",
+        "usenet_sort_quality",
+        "usenet_sort_results",
+        "usenet_sort_smallest",
+        "usenet_source_disabled",
+        "usenet_sources_needed",
+        "usenet_sources_save_error",
+        "usenet_sources_title",
+        "usenet_stats_row_desc",
+        "usenet_stats_title",
+        "usenet_throughput",
+        "usenet_user_agent_default"
+      ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/UsenetSortingPage.kt",
+      "sha256": "574d24c1f7cdf8f71d71c57bfc71bb67e1a6d2e49b93a7b4d6c9680157b46dc4",
+      "composables": [
+        "RuleEditor",
+        "ConditionEditor",
+        "PreviewResults",
+        "EditorColumn",
+        "Hint",
+        "Label",
+        "ChipFlow",
+        "EditorField",
+        "ActionIcon",
+        "MoveIcons",
+        "ItemActions",
+        "AddButton"
+      ],
+      "actions": [
+        "onAction",
+        "onCheckedChange",
+        "onClick",
+        "onCondition",
+        "onDismiss",
+        "onField",
+        "onMove",
+        "onRemove",
+        "onRule",
+        "onSelect",
+        "onValue",
+        "onValueChange"
+      ],
+      "referencedLabels": [
+        "usenet_ranking_action",
+        "usenet_ranking_add_condition",
+        "usenet_ranking_add_priority",
+        "usenet_ranking_add_rule",
+        "usenet_ranking_add_tier",
+        "usenet_ranking_all",
+        "usenet_ranking_any",
+        "usenet_ranking_ascending",
+        "usenet_ranking_at_least",
+        "usenet_ranking_at_most",
+        "usenet_ranking_boost",
+        "usenet_ranking_bucket",
+        "usenet_ranking_bucket_hint",
+        "usenet_ranking_clipboard_empty",
+        "usenet_ranking_condition",
+        "usenet_ranking_condition_field",
+        "usenet_ranking_contains",
+        "usenet_ranking_copied",
+        "usenet_ranking_descending",
+        "usenet_ranking_disabled",
+        "usenet_ranking_discard",
+        "usenet_ranking_down",
+        "usenet_ranking_draft",
+        "usenet_ranking_enabled",
+        "usenet_ranking_episode_size",
+        "usenet_ranking_episodes",
+        "usenet_ranking_exclude",
+        "usenet_ranking_excluded",
+        "usenet_ranking_export",
+        "usenet_ranking_field_age",
+        "usenet_ranking_field_audio",
+        "usenet_ranking_field_codec",
+        "usenet_ranking_field_group",
+        "usenet_ranking_field_indexer",
+        "usenet_ranking_field_language",
+        "usenet_ranking_field_media",
+        "usenet_ranking_field_title",
+        "usenet_ranking_field_visual",
+        "usenet_ranking_import",
+        "usenet_ranking_import_export",
+        "usenet_ranking_import_hint",
+        "usenet_ranking_imported",
+        "usenet_ranking_intro",
+        "usenet_ranking_invalid",
+        "usenet_ranking_is",
+        "usenet_ranking_is_not",
+        "usenet_ranking_key_age",
+        "usenet_ranking_key_indexer",
+        "usenet_ranking_key_language",
+        "usenet_ranking_key_quality",
+        "usenet_ranking_key_resolution",
+        "usenet_ranking_key_score",
+        "usenet_ranking_key_size",
+        "usenet_ranking_key_size_preference",
+        "usenet_ranking_key_tier",
+        "usenet_ranking_languages",
+        "usenet_ranking_languages_hint",
+        "usenet_ranking_matches",
+        "usenet_ranking_minimum",
+        "usenet_ranking_minimum_hint",
+        "usenet_ranking_more",
+        "usenet_ranking_movie_size",
+        "usenet_ranking_movies",
+        "usenet_ranking_name",
+        "usenet_ranking_preview",
+        "usenet_ranking_preview_count",
+        "usenet_ranking_preview_hint",
+        "usenet_ranking_priorities",
+        "usenet_ranking_priorities_hint",
+        "usenet_ranking_qualities",
+        "usenet_ranking_remove",
+        "usenet_ranking_require",
+        "usenet_ranking_resolutions",
+        "usenet_ranking_rule_name",
+        "usenet_ranking_rules",
+        "usenet_ranking_rules_hint",
+        "usenet_ranking_samples",
+        "usenet_ranking_saved",
+        "usenet_ranking_score",
+        "usenet_ranking_score_value",
+        "usenet_ranking_section_profile",
+        "usenet_ranking_size_hint",
+        "usenet_ranking_tier_name",
+        "usenet_ranking_tiers",
+        "usenet_ranking_tiers_hint",
+        "usenet_ranking_unmatched",
+        "usenet_ranking_up",
+        "usenet_ranking_value",
+        "usenet_ranking_values_hint",
+        "usenet_save"
+      ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/UsenetSourceSheets.kt",
+      "sha256": "3f46b293cfee7381385a089971e190b372b122b13222de38f099f560d99cfbf4",
+      "composables": [
+        "UsenetProviderSheet",
+        "UsenetIndexerSheet",
+        "SheetActions",
+        "UsenetDeleteDialog",
+        "UsenetUserAgentDialog",
+        "UsenetTextField",
+        "UsenetSwitchLine",
+        "UsenetPriorityChips",
+        "UsenetChip"
+      ],
+      "actions": [
+        "onApplied",
+        "onCheckedChange",
+        "onClick",
+        "onConfirm",
+        "onDelete",
+        "onDismiss",
+        "onDismissRequest",
+        "onMove",
+        "onSave",
+        "onSelect",
+        "onValueChange"
+      ],
+      "referencedLabels": [
+        "usenet_add_indexer",
+        "usenet_add_provider",
+        "usenet_cancel",
+        "usenet_delete",
+        "usenet_delete_confirm",
+        "usenet_download_user_agent_description",
+        "usenet_edit_indexer",
+        "usenet_edit_provider",
+        "usenet_fetch_default",
+        "usenet_fetch_limit",
+        "usenet_fetch_limit_description",
+        "usenet_fetch_unlimited",
+        "usenet_indexer_api_path",
+        "usenet_indexer_hint",
+        "usenet_indexer_invalid",
+        "usenet_indexer_key",
+        "usenet_indexer_priority_hint",
+        "usenet_indexer_url",
+        "usenet_move_down",
+        "usenet_move_up",
+        "usenet_priority",
+        "usenet_provider_connections",
+        "usenet_provider_host",
+        "usenet_provider_invalid",
+        "usenet_provider_password",
+        "usenet_provider_port",
+        "usenet_provider_priority_hint",
+        "usenet_provider_test",
+        "usenet_provider_test_auth",
+        "usenet_provider_test_connected",
+        "usenet_provider_test_private",
+        "usenet_provider_test_refused",
+        "usenet_provider_test_running",
+        "usenet_provider_test_success",
+        "usenet_provider_test_tls",
+        "usenet_provider_test_unreachable",
+        "usenet_provider_tls",
+        "usenet_provider_tune",
+        "usenet_provider_tune_data_warning",
+        "usenet_provider_tune_description",
+        "usenet_provider_username",
+        "usenet_save",
+        "usenet_search_user_agent_description",
+        "usenet_source_delete",
+        "usenet_source_enabled",
+        "usenet_source_name",
+        "usenet_test_failed",
+        "usenet_test_indexer",
+        "usenet_test_running",
+        "usenet_test_success",
+        "usenet_user_agent",
+        "usenet_user_agent_invalid",
+        "usenet_user_agent_reset"
+      ]
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/UsenetStatsPage.kt",
+      "sha256": "0326a544fdf275651ecec0dc8c0d155174edf962fb954fde91d395df14f00ad0",
+      "composables": [
+        "IndexerRows",
+        "ProviderRows",
+        "StatsColumn",
+        "StatRow",
+        "BarRow",
+        "Note"
+      ],
+      "actions": [
+        "onClick",
+        "onDismiss",
+        "onDismissRequest",
+        "onSelect"
+      ],
+      "referencedLabels": [
+        "usenet_cancel",
+        "usenet_stats_articles",
+        "usenet_stats_completion",
+        "usenet_stats_completion_value",
+        "usenet_stats_content",
+        "usenet_stats_content_all",
+        "usenet_stats_content_movies",
+        "usenet_stats_content_shows",
+        "usenet_stats_downloaded",
+        "usenet_stats_errors",
+        "usenet_stats_failed",
+        "usenet_stats_failed_requests",
+        "usenet_stats_filters",
+        "usenet_stats_first_byte",
+        "usenet_stats_gib",
+        "usenet_stats_grabs",
+        "usenet_stats_limited",
+        "usenet_stats_ms",
+        "usenet_stats_no_data",
+        "usenet_stats_no_sources",
+        "usenet_stats_outcomes",
+        "usenet_stats_paused",
+        "usenet_stats_period",
+        "usenet_stats_period_30",
+        "usenet_stats_period_7",
+        "usenet_stats_period_all",
+        "usenet_stats_played_chart",
+        "usenet_stats_requests",
+        "usenet_stats_reset",
+        "usenet_stats_reset_action",
+        "usenet_stats_reset_confirm",
+        "usenet_stats_reset_desc",
+        "usenet_stats_response",
+        "usenet_stats_searches",
+        "usenet_stats_sessions",
+        "usenet_stats_sessions_failed",
+        "usenet_stats_since",
+        "usenet_stats_with_results",
+        "usenet_stats_with_today"
+      ]
+    },
+    {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/shuffle/EpisodeShuffleSheet.kt",
       "sha256": "7ae80b73dfb45f11c3a74702fbc739a501d2e16ddd29ac6409f4b4100781294c",
       "composables": [
@@ -4965,7 +5542,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt",
-      "sha256": "f11f7359b79b9a06ff1b965f839a09471fd4ec894ec39292b3b8244623f7b5a8",
+      "sha256": "b9e7a8e9a1cb0a779751a88c2b92546a26684fe8194a54502fbd5797c9184a44",
       "composables": [
         "StreamsScreen",
         "MobileStreamsLayout",
@@ -5055,6 +5632,25 @@
       ]
     },
     {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/usenet/UsenetNoticeDialog.kt",
+      "sha256": "973d43bfb10bac4667776578f3696a9a7e521520f4e6c4b31097d7e7ed26fb9e",
+      "composables": [
+        "UsenetNoticeDialog"
+      ],
+      "actions": [
+        "onClick",
+        "onDismiss",
+        "onDismissRequest",
+        "onTurnOn"
+      ],
+      "referencedLabels": [
+        "usenet_cancel",
+        "usenet_notice_body",
+        "usenet_notice_title",
+        "usenet_notice_turn_on"
+      ]
+    },
+    {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/navigation/Routes.kt",
       "sha256": "bdbd6ad3d420113d706881a6d3bb9319d1d4911185df15c88caca83d766cca02",
       "composables": [],
@@ -5063,28 +5659,28 @@
     },
     {
       "source": "composeApp/src/desktopMain/kotlin/com/nuvio/app/core/build/AppFeaturePolicy.desktop.kt",
-      "sha256": "261c88edaa1df944497c404ab4766bacba2bc97ca366d671a699d6516e69fbdc",
+      "sha256": "ebe6005f21a2e18312f86bf0061f66e7ee6896c9fbc87a36b13e5bfb4e23440b",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/desktopMain/resources/player-ui/controls.css",
-      "sha256": "b862ded34edac83156b4298d841b70e11f4409ab2b71f855cb0a883459b0f2d5",
+      "sha256": "97623ffb09120e0aae204f3efb4e204f894a9cf266fdec8b9cf497f2b39dacd8",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/desktopMain/resources/player-ui/controls.html",
-      "sha256": "deaef41a84b1204bcad477634e3b4e004a914dd8b8d3a52fa42acd5b4e5a4b9d",
+      "sha256": "52676421aa3a54f67753d4f6813620397452f97361293921565425a063f99eb7",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/desktopMain/resources/player-ui/controls.js",
-      "sha256": "b554cc1210df363bdf4e13e3dc17f0682360442fe7bfee7ff315cae08e350b49",
+      "sha256": "ba3e46adfaa99943ea260b038b7de339c09dcd821dc857e3052005372c478faf",
       "composables": [],
       "actions": [
         "onEpisodesModalClosed",

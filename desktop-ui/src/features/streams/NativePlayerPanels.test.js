@@ -55,6 +55,8 @@ function panels() {
     let fullscreenExitPending = false, presentationScheduled = true, pendingSettingToastCommand = '';
     const syncChromeWithPointerPolicy = () => {}, applyPartyControls = () => {}, showPlayerToast = () => {};
     const resetSubtitleSelectionState = () => {}, openPlayerModal = () => {};
+    let pendingCustomSubtitleStyling = null;
+    const clearPendingCustomSubtitleStyling = () => { pendingCustomSubtitleStyling = null; };
     const render = opened => renderEpisodeList(opened);
     ${nativePush}
     return {

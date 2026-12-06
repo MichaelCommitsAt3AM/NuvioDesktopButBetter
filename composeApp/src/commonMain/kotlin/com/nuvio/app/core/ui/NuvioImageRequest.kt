@@ -57,9 +57,7 @@ fun rememberNuvioImageRequest(
                 .apply { if (crossfadeMillis != null) crossfade(crossfadeMillis) }
                 .apply {
                     if (!fallbackModel.isNullOrBlank() && fallbackModel != url) {
-                        memoryCacheKeyExtras(
-                            mapOf(CustomPosterFallbackInterceptor.FALLBACK_URL_KEY to fallbackModel),
-                        )
+                        memoryCacheKeyExtra(CustomPosterFallbackInterceptor.FALLBACK_URL_KEY, fallbackModel)
                     }
                 }
                 .build()

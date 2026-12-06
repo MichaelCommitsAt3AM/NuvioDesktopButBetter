@@ -21,6 +21,10 @@ internal object NativePlayerBridge {
         "concrt140.dll",
         "WebView2Loader.dll",
     )
+    // Declared before loadFailure so the value recorded while loading is not reset by a later initializer.
+    @Volatile
+    var nativeLibraryDirectory: File? = null
+        private set
     private val preloadStarted = AtomicBoolean(false)
 
     private val log = Logger.withTag("NativePlayerBridge")
@@ -207,6 +211,7 @@ internal object NativePlayerBridge {
         findAppResourcesLibrary(platform, platformDir, libraryName)?.let { appResourceLibrary ->
             loadNativeRuntimeDependencies(platform, appResourceLibrary.parentFile)
             System.load(appResourceLibrary.absolutePath)
+            nativeLibraryDirectory = appResourceLibrary.parentFile
             return
         }
 
@@ -214,6 +219,7 @@ internal object NativePlayerBridge {
             copyLocalRuntimeResources(platformDir, localLibrary.parentFile)
             loadNativeRuntimeDependencies(platform, localLibrary.parentFile)
             System.load(localLibrary.absolutePath)
+            nativeLibraryDirectory = localLibrary.parentFile
             return
         }
 
@@ -226,6 +232,7 @@ internal object NativePlayerBridge {
         val directory = DesktopCache.installVersionedResources("native-player-bridge/$platformDir", resources).toFile()
         loadNativeRuntimeDependencies(platform, directory)
         System.load(directory.resolve(libraryName).absolutePath)
+        nativeLibraryDirectory = directory
     }
 
     /**

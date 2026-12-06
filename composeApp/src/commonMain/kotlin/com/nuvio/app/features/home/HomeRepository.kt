@@ -62,9 +62,20 @@ object HomeRepository {
     private var lastErrorMessage: String? = null
     private var publishedSectionsByKey: Map<String, HomeCatalogSection> = emptyMap()
 
-    fun refresh(addons: List<ManagedAddon>, force: Boolean = false) {
+    fun refresh(
+        addons: List<ManagedAddon>,
+        force: Boolean = false,
+        definitions: List<HomeCatalogDefinition>? = null,
+    ) {
         val activeAddons = addons.enabledAddons().forKidsCatalogs()
-        val requests = buildHomeCatalogDefinitions(activeAddons)
+        // Definitions built by the caller come from the unfiltered addon list:
+        // keep only the ones the kids policy allows for the active profile.
+        val requests = definitions
+            ?.let { provided ->
+                val allowedManifests = activeAddons.mapTo(mutableSetOf(), ManagedAddon::manifestUrl)
+                provided.filter { it.manifestUrl in allowedManifests }
+            }
+            ?: buildHomeCatalogDefinitions(activeAddons)
         // A profile switch rebuilds the addon list before its manifests resolve.
         // An empty definition list then only means "not known yet", so keep the
         // section cache: catalogs shared with an already-visited profile are

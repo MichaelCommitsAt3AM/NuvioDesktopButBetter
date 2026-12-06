@@ -22,6 +22,7 @@ import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.ui.NuvioDropdownChip
 import com.nuvio.app.core.ui.NuvioDropdownOption
 import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
+import com.nuvio.app.core.ui.nuvioDesktopDragScroll
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.components.PosterGridRow
 import com.nuvio.app.features.home.components.PosterGridSkeletonRow
@@ -137,11 +138,14 @@ private fun DiscoverFilterRow(
     onGenreSelected: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val filterScrollState = rememberScrollState()
     Row(
-        modifier = modifier.horizontalScroll(
-            state = rememberScrollState(),
-            flingBehavior = com.nuvio.app.core.ui.rememberNuvioFlingBehavior(),
-        ),
+        modifier = modifier
+            .nuvioDesktopDragScroll(filterScrollState)
+            .horizontalScroll(
+                state = filterScrollState,
+                flingBehavior = com.nuvio.app.core.ui.rememberNuvioFlingBehavior(),
+            ),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         NuvioDropdownChip(

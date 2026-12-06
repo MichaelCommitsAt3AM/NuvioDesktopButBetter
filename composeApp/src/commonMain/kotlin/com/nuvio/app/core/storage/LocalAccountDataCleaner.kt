@@ -34,6 +34,7 @@ import com.nuvio.app.features.tracking.TrackingProviderRegistry
 import com.nuvio.app.features.tracking.TrackingSettingsRepository
 import com.nuvio.app.core.ui.CardDepthStyleRepository
 import com.nuvio.app.core.ui.PosterCardStyleRepository
+import com.nuvio.app.features.usenet.UsenetRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
@@ -82,6 +83,7 @@ internal object LocalAccountDataCleaner {
         com.nuvio.app.features.datasaver.DataSaverSettingsRepository.clearLocalState()
         com.nuvio.app.features.datasaver.DataSaverPlaybackRepository.clearLocalState()
         P2pSettingsRepository.clearLocalState()
+        UsenetRepository.clearLocalState()
         CatalogRepository.clear()
         StreamsRepository.clear()
         MetaDetailsRepository.clear()

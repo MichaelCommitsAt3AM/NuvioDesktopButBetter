@@ -9,20 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.DefaultAlpha
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asComposeImageBitmap
-import androidx.compose.ui.graphics.asSkiaBitmap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import coil3.BitmapImage
-import coil3.Image
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -31,17 +21,13 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.NullRequestDataException
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.FilterMipmap
-import org.jetbrains.skia.FilterMode
-import org.jetbrains.skia.Image as SkiaImage
-import org.jetbrains.skia.MipmapMode
-import kotlin.math.max
-import kotlin.math.roundToInt
+import coil3.size.Precision
+import coil3.size.Scale
 
 private val AlwaysPlaying: () -> Boolean = { true }
 private val NeverPlaying: () -> Boolean = { false }
 private val NeverHovered: State<Boolean> = mutableStateOf(false)
+private const val DesktopHeroMaxDecodeSizePx = 2048
 
 @Composable
 internal actual fun NuvioAsyncImage(
@@ -65,22 +51,26 @@ internal actual fun NuvioAsyncImage(
     desktopAnimation: NuvioDesktopAnimation,
 ) {
     // Hover tracking only exists for On hover, so the common case pays nothing for it.
-    val hoverSource = remember { MutableInteractionSource() }
-    val hovered: State<Boolean> =
-        if (desktopAnimation == NuvioDesktopAnimation.OnHover) hoverSource.collectIsHoveredAsState() else NeverHovered
+    val hoverSource = if (desktopAnimation == NuvioDesktopAnimation.OnHover) {
+        remember { MutableInteractionSource() }
+    } else {
+        null
+    }
+    val hovered: State<Boolean> = hoverSource?.collectIsHoveredAsState() ?: NeverHovered
     val playing: () -> Boolean = when (desktopAnimation) {
         NuvioDesktopAnimation.Always -> AlwaysPlaying
         NuvioDesktopAnimation.OnHover -> remember(hovered) { { hovered.value } }
         NuvioDesktopAnimation.Off -> NeverPlaying
     }
     val imageModifier =
-        if (desktopAnimation == NuvioDesktopAnimation.OnHover) modifier.hoverable(hoverSource) else modifier
+        if (hoverSource != null) modifier.hoverable(hoverSource) else modifier
     val animated = desktopAnimation != NuvioDesktopAnimation.Off
 
     val context = LocalPlatformContext.current
-    val requestModel = remember(context, model, animated) {
+    val requestModel = remember(context, model, desktopImageScaling, animated) {
         model.withDesktopImageOptions(
             context = context,
+            desktopImageScaling = desktopImageScaling,
             animated = animated,
         )
     }
@@ -140,7 +130,7 @@ internal actual fun NuvioAsyncImage(
         contentScale = contentScale,
         alpha = alpha,
         colorFilter = colorFilter,
-        filterQuality = filterQuality ?: FilterQuality.High,
+        filterQuality = filterQuality ?: FilterQuality.Medium,
         clipToBounds = clipToBounds,
     )
 }
@@ -151,10 +141,10 @@ internal actual fun NuvioAsyncImage(
  */
 private fun Any?.withDesktopImageOptions(
     context: PlatformContext,
+    desktopImageScaling: NuvioDesktopImageScaling,
     animated: Boolean,
 ): Any? {
     if (this == null) return null
-    if (!animated) return this
 
     val builder = if (this is ImageRequest) {
         newBuilder()
@@ -162,6 +152,22 @@ private fun Any?.withDesktopImageOptions(
         ImageRequest.Builder(context).data(this)
     }
     builder.apply {
+        // Use Scale.FIT so the target bounds the LONG edge (640px for cards, max 2048px for
+        // backdrops/Auto, unresized when Disabled) instead of Scale.FILL exploding card RAM or
+        // uploading uncompressed 4K 33MB textures on scroll.
+        when (desktopImageScaling) {
+            NuvioDesktopImageScaling.Card -> {
+                size(DesktopCardDecodeSizePx)
+                scale(Scale.FIT)
+                precision(Precision.INEXACT)
+            }
+            NuvioDesktopImageScaling.Auto -> {
+                size(DesktopHeroMaxDecodeSizePx)
+                scale(Scale.FIT)
+                precision(Precision.INEXACT)
+            }
+            NuvioDesktopImageScaling.Disabled -> Unit
+        }
         if (animated) {
             extras[NuvioAnimatedImageKey] = true
             memoryCacheKeyExtra("nuvio.animated", "true")

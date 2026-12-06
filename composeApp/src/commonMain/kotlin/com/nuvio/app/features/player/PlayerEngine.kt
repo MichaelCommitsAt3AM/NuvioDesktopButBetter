@@ -409,6 +409,8 @@ data class PlayerControlSubtitleOptionItem(
     val metadata: String = "",
     val isSelected: Boolean = false,
     val isAutoSynced: Boolean = false,
+    /** Subtitle format shown beside the language when known, e.g. PGS (fork change). */
+    val formatLabel: String = "",
 )
 
 data class PlayerControlSubtitleCueItem(

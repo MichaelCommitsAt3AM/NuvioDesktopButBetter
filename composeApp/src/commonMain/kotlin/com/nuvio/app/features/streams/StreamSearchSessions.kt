@@ -14,6 +14,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -110,17 +112,28 @@ internal object StreamSearchSessions {
             episode = targets.episode,
             sourceConfiguration = targets.sourceConfiguration,
         )
-        val session = acquire(key, targets, forceRefresh)
+        var session = acquire(key, targets, forceRefresh)
         var emitted = 0
-        emitAll(
-            session.progress.transformWhile { progress ->
-                while (emitted < progress.completions.size) {
-                    emit(progress.completions[emitted])
-                    emitted++
-                }
-                !progress.isComplete
-            },
-        )
+        while (true) {
+            emitAll(
+                session.progress.transformWhile { progress ->
+                    while (emitted < progress.completions.size) {
+                        emit(progress.completions[emitted])
+                        emitted++
+                    }
+                    !progress.isComplete
+                },
+            )
+            // Fork change: a search replaced by a newer one for the same title (another screen
+            // refreshed it) before reporting anything follows the replacement instead of ending
+            // with no results, which showed "No streams found".
+            if (emitted > 0 || !session.invalidated) break
+            currentCoroutineContext().ensureActive()
+            val replacement = mutex.withLock { sessions[key] } ?: break
+            if (replacement === session) break
+            log.d { "Following the replaced source search for ${key.type} ${key.videoId}" }
+            session = replacement
+        }
     }
 
     /** Drops every held search, for example after the source setup or the profile changed. */
@@ -132,6 +145,10 @@ internal object StreamSearchSessions {
     private suspend fun acquire(key: StreamSearchKey, targets: StreamSearchTargets, forceRefresh: Boolean): Session {
         var created: Session? = null
         val selected = mutex.withLock {
+            // Fork change: Mutex.lock does not check for cancellation when the lock is free, so a
+            // search cancelled by a newer request could still get here and replace that request's
+            // session, leaving it with no results. A cancelled caller changes nothing.
+            currentCoroutineContext().ensureActive()
             removeExpiredLocked()
             removeObsoleteLocked(key)
             if (forceRefresh) {

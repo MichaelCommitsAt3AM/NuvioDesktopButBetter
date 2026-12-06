@@ -3005,6 +3005,31 @@ button:disabled {
   line-height: 24px;
 }
 
+/* Fork change: subtitle format (PGS, ASS…) beside the language. */
+.subtitle-option-title-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subtitle-format-chip {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 6px;
+  color: var(--theme-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 16px;
+}
+
+.track-row.selected .subtitle-format-chip {
+  border-color: color-mix(in srgb, var(--theme-on-accent) 30%, transparent);
+  color: color-mix(in srgb, var(--theme-on-accent) 82%, transparent);
+}
+
 .subtitle-option-metadata,
 .audio-track-language {
   overflow: hidden;

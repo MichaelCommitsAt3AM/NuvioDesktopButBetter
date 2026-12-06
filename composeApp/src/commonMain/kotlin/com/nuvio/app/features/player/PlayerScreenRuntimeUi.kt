@@ -755,6 +755,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 },
                 onSnapshot = { snapshot ->
                     if (!updatePlaybackSnapshot(snapshot)) return@PlatformPlayerSurface
+                    if (tryFallbackAfterErrorClip()) return@PlatformPlayerSurface
                     refreshAudioTracksIfChanged()
                     if (!snapshot.isLoading) initialLoadCompleted = true
                     if (snapshot.isEnded) {
@@ -1911,6 +1912,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
                     ),
                     metadata = forcedLabel.takeIf { option.track.isForced }.orEmpty(),
                     isSelected = option.id == selectedOptionId,
+                    formatLabel = (option.track.formatBadge ?: subtitleFormatBadgeFromName(option.track.label))?.label.orEmpty(),
                 )
 
                 is SubtitleSelectionOption.Addon -> {
@@ -1924,6 +1926,13 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
                         metadata = "",
                         isSelected = option.id == selectedOptionId,
                         isAutoSynced = option.id == selectedOptionId && option.subtitle.url == autoSyncedUrl,
+                        formatLabel = (
+                            option.subtitle.formatBadge ?: subtitleFormatBadgeFromName(
+                                option.subtitle.title,
+                                option.subtitle.label,
+                                option.subtitle.display,
+                            )
+                        )?.label.orEmpty(),
                     )
                 }
             }

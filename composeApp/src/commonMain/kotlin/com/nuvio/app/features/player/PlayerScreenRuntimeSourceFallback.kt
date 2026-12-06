@@ -6,8 +6,10 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DirectDebridPlayableResult
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
+import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.watching.domain.isShortPlaceholderDuration
 import com.nuvio.app.isDesktop
 import com.nuvio.app.isIos
 import kotlinx.coroutines.delay
@@ -79,7 +81,72 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
     if (failedUrl.isBlank() || failedUrl != autoSelectedSourceUrl) return false
     if (sourceFallbackAttempts >= settings.streamAutoPlayFallbackMaxSources) return false
     val videoId = activeVideoId ?: return false
+    startSourceFallback(message, videoId, failedUrl, settings.streamAutoPlayMode)
+    return true
+}
 
+/**
+ * Fork change (docs/FORK_CHANGES.md): some debrid services (StremThru seen) answer a link that no
+ * longer works with a short "Something went wrong" video instead of an error, so the player starts
+ * "successfully" and plays it. When the first duration the player reports looks like such a clip
+ * (see [looksLikeErrorClip]), this quietly plays the next source auto source selection would pick,
+ * up to the configured number of further sources. Unlike [tryFallbackToNextSourceAfterError] it
+ * also applies to a source the user picked and when falling back on failure is off: an error clip
+ * is never what the user wanted to watch. Checked once per source.
+ *
+ * Returns `true` when a fallback was started (or is running) and the clip must not keep playing.
+ */
+internal fun PlayerScreenRuntime.tryFallbackAfterErrorClip(): Boolean {
+    if (sourceFallbackJob?.isActive == true) return true
+    val failedUrl = activeSourceUrl
+    val durationMs = playbackSnapshot.durationMs
+    if (failedUrl.isBlank() || durationMs <= 0L || errorClipCheckedSourceUrl == failedUrl) return false
+    errorClipCheckedSourceUrl = failedUrl
+    val stream = activeStream
+    val settings = playerSettingsUiState
+    if (settings.externalPlayerEnabled) return false
+    if (!looksLikeErrorClip(
+            durationMs = durationMs,
+            sourceUrl = failedUrl,
+            advertisedSizeBytes = stream?.behaviorHints?.videoSize,
+            isYouTube = stream?.ytId != null,
+        )
+    ) return false
+    log.i {
+        "Source from ${activeProviderName ?: "unknown add-on"} played a ${durationMs / 1000}s clip " +
+            "(host=${sourceHostForLog(failedUrl)}, advertised=${stream?.behaviorHints?.videoSize ?: "unknown"} bytes); " +
+            "treating it as an error video"
+    }
+    val message = playerErrorClipMessage
+    val videoId = activeVideoId
+    if (videoId == null || sourceFallbackAttempts >= settings.streamAutoPlayFallbackMaxSources) {
+        shouldPlay = false
+        removeFailedStreamFromCache()
+        errorMessage = message
+        controlsVisible = !playerControlsLocked
+        return true
+    }
+    // Keep the resume position of the title, not the clip's position, for the next source.
+    initialLoadCompleted = false
+    shouldPlay = false
+    // Every later source counts as auto-selected, so a failure to start falls back as usual.
+    autoSelectedSourceUrl = failedUrl
+    val mode = settings.streamAutoPlayMode.takeIf { it != StreamAutoPlayMode.MANUAL } ?: StreamAutoPlayMode.FIRST_STREAM
+    startSourceFallback(message, videoId, failedUrl, mode, resumePlayback = true)
+    return true
+}
+
+/**
+ * Plays the next matching source in place of [failedUrl], searching with [mode]. Shows [message]
+ * as the playback error when no further source can be played.
+ */
+private fun PlayerScreenRuntime.startSourceFallback(
+    message: String?,
+    videoId: String,
+    failedUrl: String,
+    mode: StreamAutoPlayMode,
+    resumePlayback: Boolean = false,
+) {
     activeStream?.playerSourceIdentityKey()?.let(sourceFallbackTriedKeys::add)
     val failedInfoHash = activeStream?.p2pInfoHash ?: currentStreamInfoHash
     val failedAddonId = activeProviderAddonId
@@ -101,7 +168,7 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
                 val state = PlayerStreamsRepository.sourceState.value
                 val next = nextSourceFallbackCandidate(
                     streams = state.groups.flatMap { it.streams },
-                    settings = playerSettingsUiState,
+                    settings = playerSettingsUiState.copy(streamAutoPlayMode = mode),
                     triedKeys = sourceFallbackTriedKeys,
                     failedAddonId = failedAddonId,
                     failedInfoHash = failedInfoHash,
@@ -129,6 +196,7 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
                 }
                 log.i { "Source failed to start, falling back to ${playable.streamLabel} from ${playable.addonName}" }
                 playReplacementSource(playable, url, videoId)
+                if (resumePlayback) shouldPlay = true
                 return@launch
             }
         } finally {
@@ -139,7 +207,6 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
         errorMessage = message
         controlsVisible = !playerControlsLocked
     }
-    return true
 }
 
 /**
@@ -174,3 +241,33 @@ internal fun nextSourceFallbackCandidate(
         activeResolverProviderId = activeResolverProviderId,
     ).readyStreams.firstOrNull()
 }
+
+/** Advertised sizes below this may be genuinely short videos, so their short duration is not suspicious. */
+internal const val ERROR_CLIP_MIN_ADVERTISED_BYTES = 100L shl 20
+
+/**
+ * Whether a source whose player reports [durationMs] is an error clip rather than the title: a
+ * remote (non-loopback) HTTP source under the real-content length used for watch progress
+ * ([isShortPlaceholderDuration], about two minutes). A source advertising a small size, or a
+ * YouTube video, may really be that short and is left alone.
+ */
+internal fun looksLikeErrorClip(
+    durationMs: Long,
+    sourceUrl: String,
+    advertisedSizeBytes: Long?,
+    isYouTube: Boolean,
+): Boolean {
+    if (!isShortPlaceholderDuration(durationMs) || isYouTube) return false
+    if (advertisedSizeBytes != null && advertisedSizeBytes < ERROR_CLIP_MIN_ADVERTISED_BYTES) return false
+    val scheme = sourceUrl.substringBefore("://", "").lowercase()
+    if (scheme != "http" && scheme != "https") return false
+    val host = sourceHostForLog(sourceUrl).lowercase().trim('[', ']')
+    // Local servers (torrent streaming, downloads) serve the real file.
+    return host.isNotEmpty() && host != "localhost" && !host.startsWith("127.") && host != "::1" && host != "0.0.0.0"
+}
+
+/** Only the host of [url], for logs: stream URLs carry tokens. */
+internal fun sourceHostForLog(url: String): String =
+    url.substringAfter("://", "").substringBefore('/').substringBefore('?').substringAfterLast('@').let { authority ->
+        if (authority.startsWith("[")) authority.substringBefore(']') + "]" else authority.substringBefore(':')
+    }

@@ -1290,6 +1290,7 @@ const subtitleSelectionOptions = () => normalizeItems(state.subtitleOptionItems)
   metadata: String(item.metadata || ""),
   selected: Boolean(item.isSelected),
   autoSynced: Boolean(item.isAutoSynced),
+  formatLabel: String(item.formatLabel || ""),
   index: Number(item.index) || 0,
 }));
 
@@ -1377,10 +1378,20 @@ const appendSubtitleOptionRow = option => {
     sourceRow.appendChild(chip);
   }
   copy.appendChild(sourceRow);
+  const titleRow = document.createElement("span");
+  titleRow.className = "subtitle-option-title-row";
   const title = document.createElement("span");
   title.className = "subtitle-option-title";
   title.textContent = option.title;
-  copy.appendChild(title);
+  titleRow.appendChild(title);
+  // Fork change: the subtitle format (PGS, ASS…) beside the language when known.
+  if (option.formatLabel) {
+    const format = document.createElement("span");
+    format.className = "subtitle-format-chip";
+    format.textContent = option.formatLabel;
+    titleRow.appendChild(format);
+  }
+  copy.appendChild(titleRow);
   if (option.metadata) {
     const metadata = document.createElement("span");
     metadata.className = "subtitle-option-metadata";

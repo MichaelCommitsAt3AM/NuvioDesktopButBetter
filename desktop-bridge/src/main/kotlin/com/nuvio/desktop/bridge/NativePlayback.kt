@@ -20,6 +20,7 @@ import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.desktop.DesktopAppFullscreenController
 import com.nuvio.app.features.player.desktop.DesktopHostOs
 import com.nuvio.app.features.player.desktop.EmbeddedTauriPlayerHost
+import com.nuvio.app.features.player.desktop.StreamStartupWarmup
 import com.nuvio.app.features.player.desktop.DesktopPlayerPictureInPicture
 import com.nuvio.app.features.player.desktop.applyNativeDesktopWindowChrome
 import com.nuvio.app.features.player.desktop.installDesktopAppFullscreenShortcuts
@@ -137,6 +138,19 @@ class NativePlayback(
                 if (playbackPhase == "resolving") {
                     playbackPhase = "preparing"
                     publishState()
+                }
+                // Warm the stream while the player window is still being prepared (fork change).
+                playable.playableDirectUrl?.let { directUrl ->
+                    val resumeFraction = if (startFromBeginning) null else WatchProgressRepository
+                        .progressForVideo(videoId ?: meta.defaultVideoId ?: meta.id, meta.id, episode?.season, episode?.episode)
+                        ?.takeIf { it.isResumable }
+                        ?.progressFraction
+                        ?.toDouble()
+                    StreamStartupWarmup.start(
+                        sourceUrl = directUrl,
+                        requestHeaders = sanitizePlaybackHeaders(playable.behaviorHints.proxyHeaders?.request),
+                        resumeFraction = resumeFraction,
+                    )
                 }
                 playable
             },
@@ -339,6 +353,7 @@ class NativePlayback(
             },
         )
         } catch (error: Throwable) {
+            StreamStartupWarmup.cancel()
             playbackState = if (error is kotlinx.coroutines.CancellationException) "cancelled" else "failed"
             playbackPhase = "failed"
             playbackError = when (error) {

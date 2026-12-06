@@ -13,6 +13,16 @@ Resuming an episode sometimes showed "No streams found", while Play Manually lis
 - **One request** (`desktop-ui` `StreamsPage.tsx`): the load effect uses the route's `seasonNumber`/`episodeNumber` until the details arrive, so resuming an episode sends one search, not two.
 - Tests: `StreamSearchSessionsRaceTest` (desktopTest) covers the cancelled caller and the replaced session.
 
+### Error videos from dead links play the next stream — 2026-12-06
+
+Some debrid services answer a link that no longer works with a short "Something went wrong" video (StremThru's is about 30 s) instead of an HTTP error. The player opens it successfully, so neither the error fallback nor the startup timeout ever fired, and the clip just played.
+
+- **Detection** (`looksLikeErrorClip` in `PlayerScreenRuntimeSourceFallback.kt`): the first duration the player reports is under the real-content length already used for watch progress (`isShortPlaceholderDuration`, 121 s), on a remote `http(s)` source. Sources advertising less than 100 MB (`behaviorHints.videoSize`), YouTube sources, loopback hosts (torrent streaming, local servers) and `file:` sources are left alone, as is an unknown (zero) duration. Each source is checked once (`errorClipCheckedSourceUrl`), from `onSnapshot` right after `updatePlaybackSnapshot`.
+- **Fallback** (`tryFallbackAfterErrorClip`): the clip is paused and the next source auto source selection would pick is played, through the same loop as the failure fallback (now shared as `startSourceFallback`). Unlike that fallback it applies even when *fall back on failure* is off and when the user picked the source: an error clip is never what the user wanted. It counts toward `stream_auto_play_fallback_max_sources`; with auto-play mode `MANUAL` the next source is searched as `FIRST_STREAM`. The title's resume position is kept rather than the clip's position. Later sources count as auto-selected, so one that fails to start falls back as usual when that setting is on.
+- When no further source is allowed or found, playback stops and a new message is shown (`player_error_source_error_clip`, English only), and the reuse-last-link entry is removed.
+- Logged with the add-on name, clip length, the URL's host only (`sourceHostForLog`) and the advertised size, so caught clips can be checked without exposing tokens.
+- Covered by `PlayerErrorClipFallbackTest` (desktopTest): detection rules, host-only logging, a picked source with fallback off, a real-length source, and waiting for a known duration.
+
 ### Faster stream start-up: warm the stream before mpv opens it — 2026-12-06
 
 Measured first (scripts and data under `scripts/bench/` and `docs/benchmarks/torbox-resolve/`, the latter Git-ignored). Real plays took 7.3–13.5 s (mean 9.0 s) from the stream search to the first frame. Only about 1–2 s of that is the addon/debrid resolve. The rest is mpv opening a remote Matroska file with several sequential HTTP requests: the header, then a seek to the end for the index, back, then to the resume position. TorBox's storage (`*.tb-cdn.io`) answers a part of a file it hasn't served recently in about 1.2 s and a recently served part in about 0.5 s, and parallel requests work. The network round trip is about 65 ms, so the latency is server-side.

@@ -755,6 +755,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 },
                 onSnapshot = { snapshot ->
                     if (!updatePlaybackSnapshot(snapshot)) return@PlatformPlayerSurface
+                    if (tryFallbackAfterErrorClip()) return@PlatformPlayerSurface
                     refreshAudioTracksIfChanged()
                     if (!snapshot.isLoading) initialLoadCompleted = true
                     if (snapshot.isEnded) {

@@ -49,6 +49,7 @@ import nuvio.composeapp.generated.resources.compose_player_resize_fit
 import nuvio.composeapp.generated.resources.compose_player_resize_stretch
 import nuvio.composeapp.generated.resources.compose_player_resize_zoom
 import nuvio.composeapp.generated.resources.generic_unknown
+import nuvio.composeapp.generated.resources.player_error_source_error_clip
 import nuvio.composeapp.generated.resources.parental_alcohol
 import nuvio.composeapp.generated.resources.parental_frightening
 import nuvio.composeapp.generated.resources.parental_nudity
@@ -231,6 +232,7 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
         runtime.airsPrefix = stringResource(Res.string.compose_player_airs_prefix)
         runtime.tbaLabel = stringResource(Res.string.compose_player_tba)
         runtime.genericUnknownLabel = stringResource(Res.string.generic_unknown)
+        runtime.playerErrorClipMessage = stringResource(Res.string.player_error_source_error_clip)
         runtime.parentalGuideLabels = ParentalGuideLabels(
             nudity = stringResource(Res.string.parental_nudity),
             violence = stringResource(Res.string.parental_violence),

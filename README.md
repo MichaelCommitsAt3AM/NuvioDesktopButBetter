@@ -27,6 +27,7 @@ Nuvio Desktop is a media client for browsing metadata, managing collections and 
 ## What's different from upstream
 
 - Resuming a show no longer sometimes says "No streams found" when streams are available.
+- When a stream link is dead and the service sends a short "Something went wrong" video instead, the app notices and plays the next stream for you.
 - Streams start playing sooner, especially when you resume something part-way through: while the player opens, the app gets the stream ready in the background.
 - New Watched tab in the Library, between Saved and Cloud: everything you've watched, saved to your library or not, in a Movies row and a Series row (one card per show), each with the watched tick. Sort by Recently Watched, Oldest Watched or Title A–Z, and open a row's arrow to see all of it. Same as the mobile app.
 - New Data Saver (Settings → Data Saver, or Playback): one switch that auto-picks a good-sized stream for each resolution, opens the streams list in Data Saver mode with its own rules, and stops trailers playing on their own. The Download filter offers Data Saver, Balanced, High Quality or Custom limits per resolution, from 3 to 20 GB, and shows which kinds of release (compact, streaming, Blu-ray encode, remux) your limit keeps or skips, with a 1080p / 4K preview. The download sheet shows your selected level and has a shortcut to the filter. Same as the mobile app.

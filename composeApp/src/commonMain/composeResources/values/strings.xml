@@ -1334,6 +1334,7 @@
     <string name="settings_playback_fallback_startup_timeout">Time for a source to start</string>
     <string name="settings_playback_fallback_next_source_blocked_by_engine_switch">Turn off auto-switch engine on playback error to use this.</string>
     <string name="player_error_source_startup_timeout">The source did not start within %1$d seconds.</string>
+    <string name="player_error_source_error_clip">This source sent an error video instead of the title. It may no longer be available.</string>
     <string name="player_error_dolby_vision_no_compatible_source">This Dolby Vision version can't play on this device, and no HDR10 or SDR version was found.</string>
     <string name="player_dolby_vision_finding_source_message">Dolby Vision isn't supported on this device – finding another source...</string>
     <string name="player_dolby_vision_switching_source_message">Dolby Vision isn't supported on this device - switching streams</string>

@@ -119,11 +119,19 @@ export function StreamsPage() {
   const seasonNumber = episode?.season ?? routeSeason;
   const episodeNumber = episode?.episode ?? routeEpisode;
 
+  // Fork change: use the route's season/episode until the details arrive, so resuming an episode
+  // (e.g. from Continue Watching) does not start a second search a few milliseconds later.
+  const routeNumber = (value: string | null) => {
+    const parsed = value ? Number(value) : NaN;
+    return Number.isFinite(parsed) ? parsed : undefined;
+  };
+  const loadSeason = episode?.season ?? routeNumber(routeSeason);
+  const loadEpisode = episode?.episode ?? routeNumber(routeEpisode);
   useEffect(() => {
     lastAuto.current = '';
     setProvider('all');
-    void actions.loadStreams(type, videoId, id, episode?.season ?? undefined, episode?.episode ?? undefined, manual);
-  }, [type, id, videoId, episode?.season, episode?.episode, manual]);
+    void actions.loadStreams(type, videoId, id, loadSeason, loadEpisode, manual);
+  }, [type, id, videoId, loadSeason, loadEpisode, manual]);
   useEffect(() => {
     if (selection?.selectedAddonId) setProvider(selection.selectedAddonId);
   }, [selection?.selectedAddonId]);
@@ -223,7 +231,7 @@ export function StreamsPage() {
     try { await call('streams.downloadFilter.set', { mode }); setError(''); }
     catch (cause) { setError(String(cause)); }
   };
-  const refreshStreams = () => { setError(''); void actions.loadStreams(type, videoId, id, episode?.season ?? undefined, episode?.episode ?? undefined, manual); };
+  const refreshStreams = () => { setError(''); void actions.loadStreams(type, videoId, id, loadSeason, loadEpisode, manual); };
   const download = async (streamId: string, replaceConfirmed = false) => {
     setBusy(streamId); setError(''); setNotice('');
     try {

@@ -4,6 +4,15 @@ A detailed reference of everything this fork (`MichaelCommitsAt3AM/NuvioDesktopB
 compared to upstream [`NuvioMedia/NuvioDesktop`](https://github.com/NuvioMedia/NuvioDesktop).
 It's meant for maintainers. The user-facing summary belongs in `README.md`.
 
+### Resuming no longer shows "No streams found" when two searches overlap — 2026-12-06
+
+Resuming an episode sometimes showed "No streams found", while Play Manually listed streams for the same episode. The logs showed two forced searches for the same title 1–5 ms apart: the stream page's load effect depended on the episode's season/episode, which are undefined until the details arrive, and React StrictMode doubles effects in dev builds.
+
+- **Race** (`StreamSearchSessions.acquire`): `Mutex.withLock` does not check for cancellation when the lock is free. The first request, already cancelled by the second, could still take the lock, drop the second request's session as a forced refresh and start its own. The second request's viewer then saw its session marked complete with no results, reported success in about 2 ms with zero streams, and the page showed "No streams found". A cancelled caller now stops inside the lock (`ensureActive`) before changing anything.
+- **Follow the replacement** (`StreamSearchSessions.search`): a viewer whose session is replaced before it reports any result now joins the replacing session instead of ending empty.
+- **One request** (`desktop-ui` `StreamsPage.tsx`): the load effect uses the route's `seasonNumber`/`episodeNumber` until the details arrive, so resuming an episode sends one search, not two.
+- Tests: `StreamSearchSessionsRaceTest` (desktopTest) covers the cancelled caller and the replaced session.
+
 ### Faster stream start-up: warm the stream before mpv opens it — 2026-12-06
 
 Measured first (scripts and data under `scripts/bench/` and `docs/benchmarks/torbox-resolve/`, the latter Git-ignored). Real plays took 7.3–13.5 s (mean 9.0 s) from the stream search to the first frame. Only about 1–2 s of that is the addon/debrid resolve. The rest is mpv opening a remote Matroska file with several sequential HTTP requests: the header, then a seek to the end for the index, back, then to the resume position. TorBox's storage (`*.tb-cdn.io`) answers a part of a file it hasn't served recently in about 1.2 s and a recently served part in about 0.5 s, and parallel requests work. The network round trip is about 65 ms, so the latency is server-side.

@@ -100,6 +100,10 @@ the rewrite development branch until subsequent fixes and required checks pass.
 
 After the merge commit, compile the desktop target (`.\gradlew.bat :composeApp:compileKotlinDesktop --no-configuration-cache`) before any adaptation. Both the common code and `desktop-bridge` fail the build on a new sealed-class branch (the 0.1.37 sync found `AddAddonResult.TrackingConsentRequired` this way), which is faster than reading the diff for it. Also compare files upstream did not change in the batch with the target (`git diff <target-sha> HEAD -- <file>`): a previous sync can have left one on an older behavior, and the next upstream test update then fails against it (`ChapterSkipIntervals.kt` in the 0.1.37 sync).
 
+Upstream sometimes lands its own version of a feature the fork already ported. The 0.1.41 sync brought subtitle format badges (`formatBadge`, from a new `codec` field in the native track JSON) beside the fork's `formatLabel`, and the merge compiled only after the fork's duplicate lookup was removed. Prefer upstream's data source and keep one presentation, so the overlay never shows the same chip twice. The same sync also hit a meaning clash in `controls.js`: the fork's `render(modalOpened)` means "just opened", while upstream passes `true` to stop auto-scrolling. Read a shared parameter's meaning on both sides before taking either call.
+
+`desktop-ui/src/features/streams/NativePlayerPanels.test.js` runs the production `window.playerControls` handler in a fixture that stubs each helper it calls. When upstream adds a call there, the fixture fails with a `ReferenceError`. Add a stub; don't weaken the test.
+
 ## 4. Adapt the bridge and React frontend
 
 Use `desktop-bridge/contract/schema.json` as the protocol boundary. Expose explicit

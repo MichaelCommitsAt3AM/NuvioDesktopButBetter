@@ -94,6 +94,29 @@ Ported from NuvioMobileButBetter `03331c200` ("Add Data Saver, simpler download 
 - **Profile switch avatar flash** (`bridge.ts`): choosing a profile cleared every feature snapshot, including `profiles` (the avatar URLs), while the chooser was still on screen, so the chosen card briefly showed its initial letter. `changeProfileEpoch` now takes `keepFeatures`; `selectProfile` keeps `profiles` through the switch (as does the epoch reset in `reconcile` while a profile transition is active) and refreshes it once the new session lands. Covered in `bridge.test.tsx`.
 - **Round avatar picker** (`profileEditorParity.css`): the editor's avatar tiles inherited the older `.avatar-choice` `min-height` (100px × UI scale) from `features.css`, which stretched the narrow grid tiles into ovals. The parity rule now resets `min-height`/`height`, so `aspect-ratio: 1` keeps them circular.
 
+### Upstream 0.1.41-alpha integration — 2026-12-06
+
+The sync branch `codex/sync-upstream-0.1.41-alpha` merges upstream 0.1.41-alpha, which includes 0.1.40-alpha. The desktop pieces are:
+- Customize ASS/SSA styling and an auto-sync status line in the native subtitle panel.
+- Subtitle format badges from the mpv codec, and larger maximum subtitle size.
+- mpv end-file errors move on to the next source.
+- Linux screensaver inhibit, and the Discord rejected-activity fix.
+- In-app trailers on Windows, so React's poster hover trailers play there.
+- The Compose drag-scroll, scroll-stutter and HTTP/2 poster-loading work.
+
+Usenet, audio-based subtitle sync, night mode and the P2P memory-only cache arrive with the mobile merge but stay mobile-only on desktop.
+
+Fork behavior kept through the merge:
+- Home keeps the kids filter and section cache, and caller-built definitions are kids-filtered too.
+- Shelves keep the hover page controls and adopt upstream's new drag scroll. Detail, library and search scrollers keep the fork's fling and add drag scroll.
+- The image loader keeps the fork's bounded pools, app-owned disk cache and `NuvioSkiaImageDecoder`, adding upstream's OkHttp HTTP/2 fetcher, `crossfade(false)` and decode-size caps. Upstream's `HighQualitySkiaImageDecoder` is not registered.
+- The fork's explicit subtitle-off state and `formatLabel` chip win over upstream's equivalent badge. The overlay shows one chip.
+- The native player panel keeps the fork's "just opened" render semantics.
+
+Fork code replaced: the per-track mpv codec lookup in `NativePlayerController` (upstream's track JSON now carries `codec`).
+
+See [the batch report](UPSTREAM_SYNC_2026-12-06.md).
+
 ### Upstream 0.1.39-alpha integration — 2026-11-27
 
 The sync branch `codex/sync-upstream-0.1.39-alpha` merges upstream 0.1.39-alpha. The new pieces are subtitle shadow blur, RTX HDR for SDR sources only, mouse-wheel volume in the player, foreground-only controller input, once-per-second download progress, a registered-session guard on addon pushes, Traditional Chinese and the desktop source-fallback unlock.

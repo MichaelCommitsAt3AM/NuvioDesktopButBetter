@@ -48,6 +48,8 @@ Nuvio Desktop is a media client for browsing metadata, managing collections and 
 
 - A download that a debrid source swaps for a short placeholder clip now shows as failed with an explanation, instead of finishing at a few KB.
 
+- Synced with upstream 0.1.41: the player's subtitle panel can turn on your own styling for ASS/SSA subtitles, shows whether auto-sync worked, and labels each subtitle's format. A source whose file errors out moves on to the next one. Poster hover trailers now play on Windows too. On Linux the screen no longer blanks during playback.
+
 - Synced with upstream 0.1.39: Traditional Chinese is available as an app language, subtitle shadows look softer, RTX Video HDR only kicks in for non-HDR videos, the mouse wheel changes volume in the player, a controller no longer steers the app while it's in the background, and "Fallback to next matching source" can be turned on again.
 
 - Synced with upstream 0.1.38: Plex and Silo servers can be added under Media servers, NVIDIA RTX Video HDR can be turned on for Windows, seeking and resuming land on the exact second, and Downloads shows speed, artwork and what you've already watched, with Pause all/Resume all.

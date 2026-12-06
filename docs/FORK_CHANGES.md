@@ -4,6 +4,21 @@ A detailed reference of everything this fork (`MichaelCommitsAt3AM/NuvioDesktopB
 compared to upstream [`NuvioMedia/NuvioDesktop`](https://github.com/NuvioMedia/NuvioDesktop).
 It's meant for maintainers. The user-facing summary belongs in `README.md`.
 
+### Faster stream start-up: warm the stream before mpv opens it — 2026-12-06
+
+Measured first (scripts and data under `scripts/bench/` and `docs/benchmarks/torbox-resolve/`, the latter Git-ignored). Real plays took 7.3–13.5 s (mean 9.0 s) from the stream search to the first frame. Only about 1–2 s of that is the addon/debrid resolve. The rest is mpv opening a remote Matroska file with several sequential HTTP requests: the header, then a seek to the end for the index, back, then to the resume position. TorBox's storage (`*.tb-cdn.io`) answers a part of a file it hasn't served recently in about 1.2 s and a recently served part in about 0.5 s, and parallel requests work. The network round trip is about 65 ms, so the latency is server-side.
+
+- **Warm-up** (`StreamStartupWarmup.kt`, desktopMain): started from `NativePlayback.start`'s resolve step (`desktop-bridge`) once the playable direct URL is known. It runs while the player window is prepared. It follows redirects with one-byte `Range` requests (at most 8 hops, 5 s budget), then, for resumes only, fetches in parallel the first 4 MB, the last 4 MB and an 8 MB window around the estimated resume offset (watch-progress fraction × size). Plays from the start only resolve: there the fetches compete with mpv's own reads of the head. The prototype measured no gain from the start, and the first app test was slower (11.0 s). Each fetch reads at most its range length, even from a server that ignores `Range`, and the data is discarded.
+- **Player source** (`NativePlayerController.createPlayer`): the create worker (off the EDT) asks `StreamStartupWarmup.sourceForPlayer` for the URL to open. That returns the final URL if it was resolved within the budget, else the original. It is single use and expires after 2 minutes. Only the URL mpv opens changes: `PlayerScreen`, subtitles, link reuse and progress keep the addon URL.
+- **Skipped**: streams with request headers, non-HTTP(S) sources, loopback hosts (local servers, torrent proxy), and torrents. If playback start fails, the warm-up is cancelled.
+- **Windows mpv** (`player_bridge.cpp`): `multiple_requests=1` added to `stream-lavf-o`, so the start-up requests reuse one connection.
+- **Prototype result** (app libmpv and options, AIOStreams Stable, titles not played before): resume at 30% went from a mean of 13.7 s to 9.8 s, median 9.2 s. Plays from the start went from 7.5 s to 6.8 s, within noise. Starting mpv on the addon URL while warming in parallel was worse (11.0 s), so mpv waits for the final URL.
+- **In the app** (dev preview, AIOStreams Stable; time from the stream search to the first frame):
+  - Resumes with the warm-up: 4.1 s, 6.4 s and 8.6 s, mean 6.3 s. Before the change: 7.3–13.5 s, mean 9.3 s over 5 plays. The 4.1 s play was a title played earlier the same day.
+  - Plays from the start, resolve only: 2.7–11.7 s, mean 8.3 s over 4 plays. These are dominated by the addon resolve (1.4–3.3 s) and how each file opens. There is no reliable before figure for plays from the start.
+  - The final URL was used on every play; there was no fallback.
+- Covered by `StreamStartupWarmupTest`: redirects, warm ranges, single use, budget fallback, header/loopback/non-HTTP skip, range-ignoring server, plays from the start fetching nothing, cancel and range maths.
+
 ### Working OpenSubtitles Pro default and simpler subtitle rows, ported from mobile — 2026-12-05
 
 Ported from NuvioMobileButBetter `906373737` ("Default profiles to a configured OpenSubtitles Pro") and `262877b05` ("Show only language and source in subtitle rows").

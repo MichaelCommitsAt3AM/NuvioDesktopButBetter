@@ -2049,9 +2049,12 @@ private:
             setMpvOptionStringLocked("demuxer-max-bytes", "150MiB");
             setMpvOptionStringLocked("demuxer-max-back-bytes", "50MiB");
             setMpvOptionStringLocked("demuxer-seekable-cache", "yes");
+            // Fork: multiple_requests=1 keeps one HTTP connection for the open/index/resume
+            // requests mpv makes at start-up instead of reconnecting for each (see
+            // StreamStartupWarmup.kt and docs/FORK_CHANGES.md).
             setMpvOptionStringLocked(
                 "stream-lavf-o",
-                "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15"
+                "reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,reconnect_on_http_error=%23%408,429,500,502,503,504,reconnect_delay_max=15,multiple_requests=1"
             );
             if (!preferredAudioLanguages.empty()) {
                 setMpvOptionStringLocked("alang", preferredAudioLanguages.c_str());

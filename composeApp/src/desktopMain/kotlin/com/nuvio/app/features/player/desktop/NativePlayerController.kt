@@ -363,10 +363,13 @@ internal class NativePlayerController(
         val createWorker = Thread({
             try {
                 DesktopDiagnostics.record("bridge_player_native_create_enter")
+                // Fork: open the warmed final URL when a startup warm-up prepared one (off the EDT,
+                // waits at most until the warm-up's resolve budget runs out).
+                val playerSource = StreamStartupWarmup.sourceForPlayer(resolvedSource)
                 runCatching {
                     nativeCreate(
                         hostViewPtr,
-                        resolvedSource,
+                        playerSource,
                         pending.headerLines.toTypedArray(),
                         pending.preferredAudioLanguages.joinToString(","),
                         pending.preferredSubtitleLanguages.joinToString(","),

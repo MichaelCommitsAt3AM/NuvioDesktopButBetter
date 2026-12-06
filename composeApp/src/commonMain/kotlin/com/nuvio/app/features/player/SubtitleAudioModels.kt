@@ -44,6 +44,22 @@ internal fun subtitleFormatBadgeForCodec(codec: String?): SubtitleFormatBadge? =
         else -> null
     }
 
+private val subtitleFormatNameWords = listOf(
+    Regex("""\b(pgs|pgssub|sup|hdmv)\b""", RegexOption.IGNORE_CASE) to SubtitleFormatBadge.PGS,
+    Regex("""\b(vobsub|dvdsub|idx)\b""", RegexOption.IGNORE_CASE) to SubtitleFormatBadge.VOBSUB,
+    Regex("""\b(dvb|dvbsub)\b""", RegexOption.IGNORE_CASE) to SubtitleFormatBadge.DVB,
+    Regex("""\b(ass|ssa)\b""", RegexOption.IGNORE_CASE) to SubtitleFormatBadge.ASS,
+)
+
+/**
+ * The subtitle format named in a track or file name, e.g. "English PGS" or "Signs [SSA]"
+ * (fork change: shown beside the language in the subtitle panel).
+ */
+internal fun subtitleFormatBadgeFromName(vararg names: String?): SubtitleFormatBadge? =
+    names.asSequence().filterNotNull().firstNotNullOfOrNull { name ->
+        subtitleFormatNameWords.firstOrNull { (pattern, _) -> pattern.containsMatchIn(name) }?.second
+    }
+
 data class AddonSubtitle(
     val id: String,
     val url: String,

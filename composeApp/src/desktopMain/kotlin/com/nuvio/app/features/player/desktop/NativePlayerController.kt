@@ -33,6 +33,7 @@ import com.nuvio.app.features.player.SubtitleFontResolver
 import com.nuvio.app.features.player.SubtitleOutlineColorSwatches
 import com.nuvio.app.features.player.SubtitleStyleState
 import com.nuvio.app.features.player.SubtitleTrack
+import com.nuvio.app.features.player.subtitleFormatBadgeForCodec
 import com.nuvio.app.features.player.inferForcedSubtitleTrack
 import com.nuvio.app.features.player.toStorageHexString
 import kotlinx.serialization.Serializable
@@ -1214,14 +1215,18 @@ internal class NativePlayerController(
         return mpvMediaInfo { name -> NativePlayerBridge.stringProperty(current, name).takeIf { it.isNotBlank() } }
     }
 
-    override fun getSubtitleTracks(): List<SubtitleTrack> =
-        decodeTracks { NativePlayerBridge.subtitleTracksJson(it) }.map { track ->
+    override fun getSubtitleTracks(): List<SubtitleTrack> {
+        val tracks = decodeTracks { NativePlayerBridge.subtitleTracksJson(it) }
+        val codecs = subtitleCodecsById()
+        return tracks.map { track ->
             SubtitleTrack(
                 index = track.index,
                 id = track.id,
                 label = track.label,
                 language = track.language.takeUnless(String::isBlank),
                 isSelected = track.selected,
+                // Fork change: the subtitle panel shows the format (PGS, ASS…) beside the language.
+                formatBadge = subtitleFormatBadgeForCodec(codecs[track.id]),
                 isForced = track.forced || inferForcedSubtitleTrack(
                     label = track.label,
                     language = track.language,
@@ -1229,6 +1234,22 @@ internal class NativePlayerController(
                 ),
             )
         }
+    }
+
+    /** mpv's codec name (e.g. hdmv_pgs_subtitle) of each subtitle track, by track id. */
+    private fun subtitleCodecsById(): Map<String, String> {
+        val current = handle.takeIf { it != 0L } ?: return emptyMap()
+        val count = NativePlayerBridge.stringProperty(current, "track-list/count").toIntOrNull() ?: return emptyMap()
+        return buildMap {
+            for (index in 0 until count) {
+                val prefix = "track-list/$index"
+                if (NativePlayerBridge.stringProperty(current, "$prefix/type") != "sub") continue
+                val id = NativePlayerBridge.stringProperty(current, "$prefix/id").takeIf { it.isNotBlank() } ?: continue
+                val codec = NativePlayerBridge.stringProperty(current, "$prefix/codec").takeIf { it.isNotBlank() } ?: continue
+                put(id, codec)
+            }
+        }
+    }
 
     override fun applyAudioLanguagePreferences(languages: List<String>) {
         handle.takeIf { it != 0L }?.let { NativePlayerBridge.setAudioLanguages(it, languages.joinToString(",")) }
@@ -2195,6 +2216,8 @@ private fun StringBuilder.appendSubtitleOptionItemJson(item: PlayerControlSubtit
     appendJsonField("isSelected", item.isSelected)
     append(',')
     appendJsonField("isAutoSynced", item.isAutoSynced)
+    append(',')
+    appendJsonField("formatLabel", item.formatLabel)
     append('}')
 }
 

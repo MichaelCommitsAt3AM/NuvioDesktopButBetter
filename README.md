@@ -26,6 +26,7 @@ Nuvio Desktop is a media client for browsing metadata, managing collections and 
 
 ## What's different from upstream
 
+- Subtitle rows show the format beside the language when it's known, such as PGS or ASS.
 - Resuming a show no longer sometimes says "No streams found" when streams are available.
 - When a stream link is dead and the service sends a short "Something went wrong" video instead, the app notices and plays the next stream for you.
 - Streams start playing sooner, especially when you resume something part-way through: while the player opens, the app gets the stream ready in the background.

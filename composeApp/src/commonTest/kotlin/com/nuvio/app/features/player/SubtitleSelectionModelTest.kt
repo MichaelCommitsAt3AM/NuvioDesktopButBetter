@@ -7,6 +7,18 @@ import kotlin.test.assertIs
 class SubtitleSelectionModelTest {
 
     @Test
+    fun formatIsReadFromTheCodecOrTheTrackName() {
+        assertEquals(SubtitleFormatBadge.PGS, subtitleFormatBadgeForCodec("hdmv_pgs_subtitle"))
+        assertEquals(SubtitleFormatBadge.PGS, subtitleFormatBadgeFromName("English PGS"))
+        assertEquals(SubtitleFormatBadge.PGS, subtitleFormatBadgeFromName(null, "English (pgs)"))
+        assertEquals(SubtitleFormatBadge.ASS, subtitleFormatBadgeFromName("Signs & Songs [SSA]"))
+        assertEquals(SubtitleFormatBadge.VOBSUB, subtitleFormatBadgeFromName("English VobSub"))
+        // Words that only contain a format name are not formats.
+        assertEquals(null, subtitleFormatBadgeFromName("Superman Returns", "Assassins", "English SDH"))
+        assertEquals(null, subtitleFormatBadgeFromName(null))
+    }
+
+    @Test
     fun groupsTracksAndAddonsByLanguageWithPreferredLanguagesFirst() {
         val tracks = listOf(
             subtitleTrack(index = 0, language = "fr"),

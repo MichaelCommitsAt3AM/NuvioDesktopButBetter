@@ -104,6 +104,8 @@ Upstream sometimes lands its own version of a feature the fork already ported. T
 
 `desktop-ui/src/features/streams/NativePlayerPanels.test.js` runs the production `window.playerControls` handler in a fixture that stubs each helper it calls. When upstream adds a call there, the fixture fails with a `ReferenceError`. Add a stub; don't weaken the test.
 
+The native `create()` call is the fork's most conflict-prone signature: both sides add arguments (0.1.42 added `lavfOptions` beside the fork's startup languages). Pick one order and apply it to `NativePlayerBridge.create`, the `NativePlayerCreate` typealias and its default lambda, every test lambda's arity, the Windows and Linux JNI prototypes, and the macOS Objective-C initializer declaration, implementation and call. JNI resolves the symbol by name only, so a wrong order compiles and misplaces arguments at run time. `desktop-bridge/src/test/.../WindowsPlayerPresentationTest.kt` calls `create()` directly and only fails in `compileTestKotlinDesktop`, after `compileKotlinDesktop` has passed. macOS and Linux bridges are only compiled in CI.
+
 ## 4. Adapt the bridge and React frontend
 
 Use `desktop-bridge/contract/schema.json` as the protocol boundary. Expose explicit

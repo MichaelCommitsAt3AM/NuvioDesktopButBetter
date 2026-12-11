@@ -94,6 +94,28 @@ Ported from NuvioMobileButBetter `03331c200` ("Add Data Saver, simpler download 
 - **Profile switch avatar flash** (`bridge.ts`): choosing a profile cleared every feature snapshot, including `profiles` (the avatar URLs), while the chooser was still on screen, so the chosen card briefly showed its initial letter. `changeProfileEpoch` now takes `keepFeatures`; `selectProfile` keeps `profiles` through the switch (as does the epoch reset in `reconcile` while a profile transition is active) and refreshes it once the new session lands. Covered in `bridge.test.tsx`.
 - **Round avatar picker** (`profileEditorParity.css`): the editor's avatar tiles inherited the older `.avatar-choice` `min-height` (100px × UI scale) from `features.css`, which stretched the narrow grid tiles into ovals. The parity rule now resets `min-height`/`height`, so `aspect-ratio: 1` keeps them circular.
 
+### Upstream 0.1.42-alpha integration — 2026-12-11
+
+The sync branch `codex/sync-upstream-0.1.42-alpha` merges upstream 0.1.42-alpha. The desktop pieces are:
+- ClearKey DRM streams play in the native player (never handed to an external player).
+- "Are you still watching?" after a configurable number of auto-played episodes, and a dismiss button on the next-episode card.
+- Clearer mpv error messages, and a retry with another User-Agent when a host refuses the first one.
+- Desktop audio-based subtitle sync (sherpa-onnx JVM runtime), and the P2P memory-only cache on desktop.
+- Start-up crash fixes: off-screen or minimized window geometry is ignored, native player state is read off the UI thread.
+- Linux: MPRIS media controls, dbus-java screensaver inhibit, a fading loading screen.
+- A Controller & Keyboard Sounds setting, Follow addons order on the Home layout, download resume range validation.
+
+Rewrite adaptation: Still Watching settings under Next episode, the Follow addons order toggle (catalog rows locked while on), and the sounds toggle under Advanced, which React's own sound player honours. The private Java runtime adds `jdk.net` and `jdk.security.auth` for dbus-java.
+
+Fork behavior kept through the merge:
+- The native player keeps its startup audio/subtitle language arguments beside upstream's `lavfOptions` on every JNI layer, its attach diagnostics and heartbeat.
+- Window geometry keeps the fork's debounced writer and 400×300 plausibility floor, adding upstream's off-screen check.
+- The native episode panel keeps the fork's deferred alignment, now with upstream's direct container scrolling.
+- Desktop defaults stay: AMOLED on, libass off. Add-on moves keep the fork's per-profile allowlist instead of upstream's secondary-profile guard.
+- Addon subtitle rows keep the fork's numbered language titles.
+
+See [the batch report](UPSTREAM_SYNC_2026-12-11.md).
+
 ### Upstream 0.1.41-alpha integration — 2026-12-06
 
 The sync branch `codex/sync-upstream-0.1.41-alpha` merges upstream 0.1.41-alpha, which includes 0.1.40-alpha. The desktop pieces are:

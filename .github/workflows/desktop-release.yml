@@ -406,6 +406,8 @@ jobs:
       - name: Generate signed update feed and checksums
         run: |
           node scripts/desktop-ui/release-manifest.mjs release
+          # latest.json now carries every updater signature; the updater never fetches .sig files.
+          find release -maxdepth 1 -type f -name '*.sig' -delete
           test -s "release/Nuvio-Linux-x86_64-$RELEASE_VERSION.flatpak"
           test -s "release/Nuvio-macOS-arm64-$RELEASE_VERSION.dmg"
           test -s "release/Nuvio-macOS-x86_64-$RELEASE_VERSION.dmg"
@@ -496,6 +498,8 @@ jobs:
           NOTES
           # The signed updater requires every non-Flatpak target, even in this mode.
           node scripts/desktop-ui/release-manifest.mjs release
+          # latest.json now carries every updater signature; the updater never fetches .sig files.
+          find release -maxdepth 1 -type f -name '*.sig' -delete
           test -s "release/Nuvio-macOS-arm64-$RELEASE_VERSION.dmg"
           test -s "release/Nuvio-macOS-x86_64-$RELEASE_VERSION.dmg"
           if gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then

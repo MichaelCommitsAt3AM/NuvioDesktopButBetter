@@ -52,6 +52,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -86,6 +89,7 @@ import nuvio.composeapp.generated.resources.rating_imdb
 import nuvio.composeapp.generated.resources.source_imdb
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 @Composable
 fun DesktopDetailBackdrop(
@@ -217,6 +221,7 @@ fun DesktopDetailHero(
     onWatchedClick: () -> Unit,
     onSaveClick: () -> Unit,
     onSaveLongClick: (() -> Unit)?,
+    stretchPx: () -> Float = { 0f },
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val space = NuvioTokens.Space
@@ -231,6 +236,11 @@ fun DesktopDetailHero(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val stretch = stretchPx().coerceAtLeast(0f).roundToInt()
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height + stretch) { placeable.place(0, stretch) }
+            }
             .heightIn(min = 660.dp)
             .onSizeChanged { onHeightChanged(it.height) },
     ) {
@@ -398,6 +408,7 @@ fun DesktopDetailHero(
             FullscreenActionButton(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .offset { IntOffset(0, -stretchPx().coerceAtLeast(0f).roundToInt()) }
                     .statusBarsPadding()
                     .padding(top = space.s32, end = actionHorizontalInset),
                 buttonSize = 48.dp,

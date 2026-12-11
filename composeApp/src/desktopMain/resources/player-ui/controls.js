@@ -72,6 +72,8 @@ const nextEpisodeHeader = document.getElementById("nextEpisodeHeader");
 const nextEpisodeTitle = document.getElementById("nextEpisodeTitle");
 const nextEpisodeStatus = document.getElementById("nextEpisodeStatus");
 const nextEpisodeAction = document.getElementById("nextEpisodeAction");
+const nextEpisodeExit = document.getElementById("nextEpisodeExit");
+const nextEpisodeExitLabel = document.getElementById("nextEpisodeExitLabel");
 const sourcesButton = document.getElementById("sourcesButton");
 const episodesButton = document.getElementById("episodesButton");
 const chaptersButton = document.getElementById("chaptersButton");
@@ -240,6 +242,10 @@ let state = {
   pauseLabel: "Pause",
   closeLabel: "Close player",
   lockLabel: "Lock player controls",
+  muteLabel: "Mute",
+  unmuteLabel: "Unmute",
+  showRemainingTimeLabel: "Show remaining time",
+  showElapsedTimeLabel: "Show elapsed time",
   unlockLabel: "Unlock player controls",
   submitIntroLabel: "Submit Intro",
   videoSettingsLabel: "Video settings",
@@ -280,7 +286,7 @@ let state = {
   customSubtitleStyleLabel: "Customize ASS/SSA styling",
   forcedLabel: "Forced",
   noneLabel: "None",
-  fetchSubtitlesLabel: "Tap to fetch subtitles",
+  noSubtitlesLabel: "No subtitles found",
   subtitleDelayLabel: "Subtitle Delay",
   resetLabel: "Reset",
   autoSyncLabel: "Auto Sync",
@@ -343,6 +349,7 @@ let state = {
   nextEpisodeStatus: "",
   nextEpisodeActionLabel: "Play",
   nextEpisodePlayable: false,
+  nextEpisodeExitLabel: "",
   showSubmitIntro: false,
   showVideoSettings: false,
   showSources: false,
@@ -649,7 +656,7 @@ const syncVolumeControl = () => {
   volumeSlider.setAttribute("title", label);
   volumeIcon.setAttribute("href", percent === 0 ? "#icon-volume-muted" : "#icon-volume");
   if (volumeButton) {
-    const btnLabel = percent === 0 ? "Unmute" : "Mute";
+    const btnLabel = percent === 0 ? (state.unmuteLabel || "Unmute") : (state.muteLabel || "Mute");
     volumeButton.setAttribute("aria-label", btnLabel);
     volumeButton.setAttribute("title", btnLabel);
   }
@@ -1207,7 +1214,7 @@ const speedOptions = [
   { value: 0.25, label: "0.25x" },
   { value: 0.5, label: "0.5x" },
   { value: 0.75, label: "0.75x" },
-  { value: 1.0, label: "1x (Normal)" },
+  { value: 1.0, label: "1x" },
   { value: 1.25, label: "1.25x" },
   { value: 1.5, label: "1.5x" },
   { value: 1.75, label: "1.75x" },
@@ -1423,24 +1430,7 @@ const appendSubtitleOptionRow = option => {
   addonSubtitleList.appendChild(row);
 };
 
-const appendSubtitleOptionsEmptyState = (label, fetch = false) => {
-  if (!fetch) {
-    appendEmptyTrackState(addonSubtitleList, label);
-    return;
-  }
-  const row = document.createElement("button");
-  row.type = "button";
-  row.className = "track-row subtitle-fetch-row";
-  row.addEventListener("click", event => {
-    event.stopPropagation();
-    send("fetchAddonSubtitles", 0);
-  });
-  const labelElement = document.createElement("span");
-  labelElement.className = "track-label";
-  labelElement.textContent = label;
-  row.appendChild(labelElement);
-  addonSubtitleList.appendChild(row);
-};
+const appendSubtitleOptionsEmptyState = label => appendEmptyTrackState(addonSubtitleList, label);
 
 const renderSubtitleSelectionRails = () => {
   const options = subtitleSelectionOptions();
@@ -1464,7 +1454,7 @@ const renderSubtitleSelectionRails = () => {
   } else if (state.isLoadingAddonSubtitles) {
     appendSubtitleOptionsEmptyState("Loading subtitles...");
   } else {
-    appendSubtitleOptionsEmptyState(state.fetchSubtitlesLabel || "Tap to fetch subtitles", true);
+    appendSubtitleOptionsEmptyState(state.noSubtitlesLabel || "No subtitles found");
   }
   const styleVisible = activeSubtitleLanguageKey !== "__off__" && activeOptions.some(option =>
     option.id === pendingSubtitleOptionId || (!pendingSubtitleOptionId && option.selected));
@@ -1673,15 +1663,44 @@ const setFontPickerOpen = open => {
   setModalVisibility(subtitleFontModal, open);
 };
 
+const subtitleSyncStatusIcons = {
+  synced: "icon-check",
+  not_needed: "icon-sync-status-arrow",
+  in_progress: "icon-sync",
+  no_fit: "icon-sync-status-priority",
+  no_reference: "icon-sync-status-minus",
+  failed: "icon-sync-status-close",
+};
+
+const renderSubtitleSyncStatus = () => {
+  const syncState = state.subtitleSyncState || "";
+  subtitleSyncStatus.hidden = !syncState;
+  subtitleModal.classList.toggle("has-sync-status", Boolean(syncState));
+  subtitleSyncStatus.dataset.state = syncState;
+  subtitleSyncStatus.textContent = "";
+  if (!syncState) return;
+  const icon = document.createElement("span");
+  icon.className = "subtitle-sync-status-icon";
+  icon.innerHTML = `<svg aria-hidden="true"><use href="#${subtitleSyncStatusIcons[syncState] || "icon-sync"}"></use></svg>`;
+  const text = document.createElement("span");
+  text.className = "subtitle-sync-status-text";
+  const title = document.createElement("span");
+  title.className = "subtitle-sync-status-title";
+  title.textContent = state.subtitleSyncStatusTitle || "Auto sync status";
+  const label = document.createElement("span");
+  label.className = "subtitle-sync-status-label";
+  label.textContent = state.subtitleSyncStateLabel || "";
+  text.append(title, label);
+  subtitleSyncStatus.append(icon, text);
+};
+
 const renderSubtitleModal = () => {
   subtitlePanelTitle.textContent = state.subtitlesPanelTitle || "Subtitles";
   subtitleLanguageRailTitle.textContent = state.subtitleLanguagesLabel || "Languages";
   subtitleOptionsRailTitle.textContent = state.subtitlesPanelTitle || "Subtitles";
   subtitleStyleRailTitle.textContent = state.subtitleStyleTabLabel || "Style";
   renderSubtitleSelectionRails();
-  subtitleSyncStatus.hidden = !state.subtitleSyncState;
-  subtitleSyncStatus.dataset.state = state.subtitleSyncState || "";
-  subtitleSyncStatus.textContent = state.subtitleSyncStateLabel || "";
+  renderSubtitleSyncStatus();
 };
 
 const filterRows = document.querySelectorAll(".filter-row");
@@ -1744,6 +1763,23 @@ filterRows.forEach(filterRow => {
 const normalizeItems = items =>
   Array.isArray(items) ? items.filter(item => item && typeof item === "object") : [];
 
+const scrollChildIntoContainer = (container, child, axis = "x", behavior = "instant", blockAlign = "start") => {
+  if (!container || !child) return;
+  if (axis === "x") {
+    const left = Math.max(0, child.offsetLeft - container.offsetLeft);
+    if (behavior === "smooth" && typeof container.scrollTo === "function") {
+      container.scrollTo({ left, behavior: "smooth" });
+    } else {
+      container.scrollLeft = left;
+    }
+    return;
+  }
+  const offset = blockAlign === "center"
+    ? child.offsetTop - container.offsetTop - (container.clientHeight / 2)
+    : child.offsetTop - container.offsetTop;
+  container.scrollTop = Math.max(0, offset);
+};
+
 const appendFilterChip = (container, label, selected, onSelect, isLoading = false, hasError = false) => {
   const chip = document.createElement("button");
   chip.type = "button";
@@ -1759,7 +1795,7 @@ const appendFilterChip = (container, label, selected, onSelect, isLoading = fals
   chip.addEventListener("click", event => {
     event.stopPropagation();
     if (!selected) {
-      chip.scrollIntoView({ behavior: "smooth", container: "nearest", inline: "start" });
+      scrollChildIntoContainer(container, chip, "x", "smooth");
       onSelect();
     }
   });
@@ -2027,8 +2063,7 @@ const renderSourceModal = (modalOpened = false) => {
 
   if (modalOpened || !sourceVirtualSpacer) {
     window.requestAnimationFrame(() => {
-      sourceFilterList.querySelector(".filter-chip.selected")
-        ?.scrollIntoView({ behavior: "instant", container: "nearest", inline: "start" });
+      scrollChildIntoContainer(sourceFilterList, sourceFilterList.querySelector(".filter-chip.selected"), "x");
     });
   }
 
@@ -2176,11 +2211,11 @@ const ensureEpisodeSeason = (modalOpened) => {
 const scrollEpisodeSelectionIntoView = () => {
   window.requestAnimationFrame(() => {
     if (activeModal !== "episodes" || state.episodeStreamsVisible) return;
-    seasonFilterList.querySelector(".filter-chip.selected")
-      ?.scrollIntoView({ behavior: "instant", container: "nearest", block: "nearest", inline: "center" });
+    // Scroll the containers directly: scrollIntoView can also shift the WebView viewport.
+    scrollChildIntoContainer(seasonFilterList, seasonFilterList.querySelector(".filter-chip.selected"), "x");
     const selectedEpisode = episodeList.querySelector(".episode-row.selected");
     if (selectedEpisode) {
-      selectedEpisode.scrollIntoView({ behavior: "instant", container: "nearest", block: "center" });
+      scrollChildIntoContainer(episodeList, selectedEpisode, "y", "instant", "center");
     } else {
       episodeList.scrollTop = 0;
     }
@@ -2282,8 +2317,7 @@ const renderEpisodeStreams = (modalOpened = false) => {
 
   if (!modalOpened && currentEpisodeStreamItems?.length === 0) {
     window.requestAnimationFrame(() => {
-      episodeStreamFilterList.querySelector(".filter-chip.selected")
-        ?.scrollIntoView({ behavior: "instant", container: "nearest", inline: "start" });
+      scrollChildIntoContainer(episodeStreamFilterList, episodeStreamFilterList.querySelector(".filter-chip.selected"), "x");
     });
   }
 
@@ -2520,7 +2554,7 @@ const renderChaptersModal = (modalOpened = false) => {
   });
   if (modalOpened && current >= 0) {
     const row = chapterList.children[current];
-    if (row) row.scrollIntoView({ block: "center" });
+    if (row) scrollChildIntoContainer(chapterList, row, "y", "instant", "center");
   }
 };
 
@@ -2690,8 +2724,9 @@ const syncSkipPromptPlacement = showSkip => {
     skipPrompt.style.getPropertyValue("--skip-prompt-lift"),
   ) || 0);
   let targetLift = 0;
-  // The prompt always sits in the lifted position, whether or not the controls are showing.
-  if (showSkip && (title.textContent || episode.textContent)) {
+  // The prompt always sits in the lifted position, whether or not the controls are showing
+  // (but not in PiP, where the metadata it clears is hidden).
+  if (showSkip && !state.isInPip && (title.textContent || episode.textContent)) {
     const rootTop = root.getBoundingClientRect().top;
     const metadataTop = playbackMetadata.getBoundingClientRect().top - rootTop;
     const promptBottom = skipPrompt.offsetTop + skipPrompt.offsetHeight + currentLift;
@@ -2753,6 +2788,8 @@ const renderNativePlaybackPrompts = () => {
   nextEpisodeStatus.textContent = state.nextEpisodeStatus || "";
   nextEpisodeStatus.hidden = !state.nextEpisodeStatus;
   nextEpisodeAction.textContent = state.nextEpisodeActionLabel || "Play";
+  nextEpisodeExitLabel.textContent = state.nextEpisodeExitLabel || "";
+  nextEpisodeExit.hidden = !state.nextEpisodeExitLabel;
   nextEpisodeCard.setAttribute("aria-hidden", showNextEpisode ? "false" : "true");
   nextEpisodeCard.classList.toggle("visible", showNextEpisode);
   nextEpisodeCard.classList.toggle("playable", Boolean(state.nextEpisodePlayable));
@@ -2974,6 +3011,9 @@ const renderChrome = () => {
   const bufferedPositionMs = Math.max(0, Number(state.bufferedPositionMs) || 0);
   const isPlaying = Boolean(state.isPlaying);
   const showError = renderPlaybackError();
+  const timeLabelAria = timeLabelShowRemaining
+    ? (state.showElapsedTimeLabel || "Show elapsed time")
+    : (state.showRemainingTimeLabel || "Show remaining time");
   root.classList.toggle("pip-mode", Boolean(state.isInPip));
   if (!state.isInPip && isPipLocked) setPipLocked(false);
   root.classList.toggle("chrome-hidden", Boolean(showError || !state.controlsVisible));
@@ -2996,6 +3036,8 @@ const renderChrome = () => {
   setTextContent(audioLabel, state.audioLabel || "Audio");
   setTextContent(sourcesLabel, state.sourcesLabel || "Sources");
   setTextContent(episodesLabel, state.episodesLabel || "Episodes");
+  setAttr(timeLabel, "aria-label", timeLabelAria);
+  setAttr(timeLabel, "title", timeLabelAria);
   setActionButtonLabel("resize", state.resizeModeLabel || "Fit");
   setActionButtonLabel("speed", state.playbackSpeedLabel || "1x");
   setActionButtonLabel("subtitles", state.subtitlesLabel || "Subs");
@@ -3414,6 +3456,7 @@ window.addEventListener("blur", () => {
   syncChromeWithPointerPolicy();
   syncChromeAutoHideTimer(isOpeningOverlayActive());
   clearSpeedBoostTimers();
+  clearNextEpisodeCardDrag();
   releaseFilterRowPointerCaptures();
   if (isHoldSpeedActive || isSpaceBoosting || isSpeedBoosting) {
     suppressNextRootClick = true;
@@ -3770,12 +3813,75 @@ skipPrompt.addEventListener("click", event => {
   send("skipInterval", 0);
 });
 
-nextEpisodeCard.addEventListener("click", event => {
-  event.stopPropagation();
-  if (state.nextEpisodePlayable) {
-    send("playNextEpisode", 0);
+nextEpisodeCardStartRight =
+  Number(getComputedStyle(nextEpisodeCard).getPropertyValue("--hp").replace(/[^0-9.-]/g, ''));
+nextEpisodeCardStartX = null;
+nextEpisodeCardPointerId = null;
+nextEpisodeCardDragging = false;
+
+nextEpisodeCard.addEventListener("pointerdown", event => {
+  if (event.button == 0) nextEpisodeCardStartX = event.screenX;
+});
+
+nextEpisodeCard.addEventListener("pointermove", event => {
+  if (nextEpisodeCardStartX) {
+    const dx = event.screenX - nextEpisodeCardStartX;
+    if (dx > 8) {
+      if (!nextEpisodeCardDragging) {
+        nextEpisodeCardDragging = true;
+        nextEpisodeCard.setPointerCapture(event.pointerId);
+        nextEpisodeCardPointerId = event.pointerId;
+      }
+      if (nextEpisodeCard.hasPointerCapture(event.pointerId)) {
+        nextEpisodeCard.style.right = `${Number(nextEpisodeCardStartRight - dx)}px`;
+      }
+    }
   }
 });
+
+const checkNextEpisodeCardClickType = (event) => {
+  let dismissed = false;
+  if (nextEpisodeCardDragging) {
+    const nextEpisodeCardRight =
+      Number(getComputedStyle(nextEpisodeCard).right.replace(/[^0-9.]/g, ''));
+    if (nextEpisodeCardRight > nextEpisodeCardStartRight) {
+      dismissed = true;
+      send("dismissNextEpisode", 0);
+    }
+  } else if (event && event.button == 0 && state.nextEpisodeExitLabel && event.target.closest("#nextEpisodeExit")) {
+    send("exitStillWatching", 0);
+  } else if (event && event.button == 0 && state.nextEpisodePlayable) {
+    send("playNextEpisode", 0);
+  }
+  clearNextEpisodeCardDrag(event, dismissed);
+};
+
+const clearNextEpisodeCardDrag = (event = null, dismissed = false) => {
+  if (event || nextEpisodeCardDragging) {
+    if (nextEpisodeCard.hasPointerCapture(nextEpisodeCardPointerId)) {
+      nextEpisodeCard.releasePointerCapture(nextEpisodeCardPointerId);
+    }
+    nextEpisodeCardStartRight =
+      Number(getComputedStyle(nextEpisodeCard).getPropertyValue("--hp").replace(/[^0-9.-]/g, ''));
+    if (dismissed) {
+      nextEpisodeCard.classList.toggle("dismissed", true);
+      window.setTimeout(resetDismissedNextEpisodeCard, 320);
+    } else {
+      nextEpisodeCard.style.right = `${nextEpisodeCardStartRight}px`;
+    }
+    nextEpisodeCardStartX = null;
+    nextEpisodeCardPointerId = null;
+    nextEpisodeCardDragging = false;
+  }
+};
+
+const resetDismissedNextEpisodeCard = () => {
+  nextEpisodeCard.classList.toggle("dismissed", false);
+  nextEpisodeCard.style.right = `${nextEpisodeCardStartRight}px`;
+};
+
+nextEpisodeCard.addEventListener("pointerup", checkNextEpisodeCardClickType);
+nextEpisodeCard.addEventListener("pointercancel", checkNextEpisodeCardClickType);
 
 seek.addEventListener("input", () => {
   noteChromeActivity();

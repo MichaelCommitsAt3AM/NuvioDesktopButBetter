@@ -3,6 +3,7 @@ package com.nuvio.app.features.player.desktop
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
+import co.touchlab.kermit.Logger
 import java.awt.Frame
 import java.awt.KeyEventDispatcher
 import java.awt.KeyboardFocusManager
@@ -82,6 +83,7 @@ internal val desktopFullscreenChanges: StateFlow<Int>
 private const val FullscreenReassertDelayMs = 250
 
 internal class DesktopAppFullscreenController {
+    private val log = Logger.withTag("DesktopAppFullscreen")
     private var restoreWindowPlacement = WindowPlacement.Floating
     private var windowsFullscreenState: WindowsFullscreenState? = null
 
@@ -226,6 +228,8 @@ internal class DesktopAppFullscreenController {
                 width = 0,
                 height = 0,
             )
+        }.onFailure { error ->
+            log.w(error) { "borderless fullscreen unavailable" }
         }.isSuccess
         if (!applied) {
             windowsFullscreenState = null

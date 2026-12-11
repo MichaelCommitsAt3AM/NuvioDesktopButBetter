@@ -1,5 +1,6 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.isDesktop
 import com.nuvio.app.features.player.AndroidPlaybackEngine
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,5 +1,6 @@
 package com.nuvio.desktop.bridge.features
 
+import com.nuvio.app.controller.audio.ControllerSoundSettings
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.build.AppVersionPolicy
@@ -45,6 +46,7 @@ object AboutBridge {
         "advanced.setSentry" -> setSentry(params.boolean("enabled"))
         "advanced.setDiscordPresence" -> setDiscordPresence(params.boolean("enabled"))
         "advanced.setOpenGlRenderer" -> setOpenGlRenderer(params.boolean("enabled"))
+        "advanced.setControllerSounds" -> setControllerSounds(params.boolean("enabled"))
         else -> null
     }
 
@@ -178,7 +180,15 @@ object AboutBridge {
             put("rendererPreferenceSupportedInThisUi", DesktopRendererSettings.isSupported)
             put("rendererPreferenceEnabled", DesktopRendererSettings.useOpenGl)
             put("rendererExternallyControlled", DesktopRendererSettings.isExternallyControlled)
+            put("controllerSoundsSupported", ControllerSoundSettings.isSupported)
+            put("controllerSoundsEnabled", ControllerSoundSettings.isEnabled())
         }
+    }
+
+    fun setControllerSounds(enabled: Boolean): JsonObject {
+        if (!ControllerSoundSettings.isSupported) throw BridgeFeatureException("CAPABILITY_UNAVAILABLE", "Controller sounds are unavailable")
+        ControllerSoundSettings.setEnabled(enabled)
+        return advancedSnapshot()
     }
 
     suspend fun clearContinueWatchingCache(): JsonObject {

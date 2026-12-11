@@ -1162,7 +1162,9 @@
             "watched.snapshot",
             "watched.setSort",
             "watched.artwork",
-            "watched.loadMore"
+            "watched.loadMore",
+            "advanced.setControllerSounds",
+            "homePreferences.setFollowAddonsOrder"
           ]
         },
         "params": {

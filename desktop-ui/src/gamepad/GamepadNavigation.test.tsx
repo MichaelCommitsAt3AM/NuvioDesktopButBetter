@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { GamepadNavigation } from './GamepadNavigation';
 import { GAMEPAD_SEARCH_EVENT, MAIN_TAB_EVENT } from './mainTabEvent';
 
-vi.mock('./controllerSounds', () => ({ playControllerSound: vi.fn() }));
+vi.mock('./controllerSounds', () => ({ playControllerSound: vi.fn(), loadControllerSoundPreference: vi.fn() }));
 
 let pressed = new Set<number>();
 let padId = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)';

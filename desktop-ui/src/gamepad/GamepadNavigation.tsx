@@ -5,7 +5,7 @@ import { mainScroller } from '../navigation/scrollStore';
 import { startGamepadPolling, type GamepadDirection, type GamepadEvent, type PadLayout } from './gamepadInput';
 import { CONTENT_ZONE, GAMEPAD_SKIP, NAVIGATION_ZONE, activeScope, adjustSlider, isAdjustable, focusElement, focusables, initialTarget, isFocusable, isTextEntry, moveFocus, visualElement } from './spatialNavigation';
 import { ControllerHintToolbar, hintsFor, type FocusKind } from './ControllerHintToolbar';
-import { playControllerSound } from './controllerSounds';
+import { loadControllerSoundPreference, playControllerSound } from './controllerSounds';
 import { GAMEPAD_SEARCH_EVENT, MAIN_TAB_EVENT } from './mainTabEvent';
 import './gamepad.css';
 
@@ -67,6 +67,8 @@ export function GamepadNavigation() {
   /** The slider A grabbed: Left/Right change it until B or A lets go. */
   const adjusting = useRef<HTMLElement | null>(null);
   const [adjustingSlider, setAdjustingSlider] = useState(false);
+
+  useEffect(() => { void loadControllerSoundPreference(); }, []);
 
   useEffect(() => {
     const root = document.documentElement;

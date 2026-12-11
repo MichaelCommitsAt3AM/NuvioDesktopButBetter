@@ -6,6 +6,8 @@ import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.autosync.AutoSyncPreferencesRepository
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.player.MAX_STILL_WATCHING_EPISODE_THRESHOLD
+import com.nuvio.app.features.player.MIN_STILL_WATCHING_EPISODE_THRESHOLD
 import com.nuvio.app.features.player.AvailableLanguageOptions
 import com.nuvio.app.features.player.SubtitleStyleState
 import com.nuvio.app.features.player.subtitleColorFromStorage
@@ -142,6 +144,8 @@ object PlaybackSettingsBridge {
             put("introSubmitEnabled", state.introSubmitEnabled)
             put("streamAutoPlayNextEpisodeEnabled", state.streamAutoPlayNextEpisodeEnabled)
             put("streamAutoPlayNextEpisodeFallbackEnabled", state.streamAutoPlayNextEpisodeFallbackEnabled)
+            put("stillWatchingEnabled", state.stillWatchingEnabled)
+            put("stillWatchingEpisodeThreshold", state.stillWatchingEpisodeThreshold)
             put("streamAutoPlayPreferBingeGroup", state.streamAutoPlayPreferBingeGroup)
             put("streamAutoPlayReuseBingeGroup", state.streamAutoPlayReuseBingeGroup)
             put("nextEpisodeThresholdMode", state.nextEpisodeThresholdMode.name)
@@ -261,6 +265,10 @@ object PlaybackSettingsBridge {
             "introSubmitEnabled" -> PlayerSettingsRepository.setIntroSubmitEnabled(value.asBool(key))
             "streamAutoPlayNextEpisodeEnabled" -> PlayerSettingsRepository.setStreamAutoPlayNextEpisodeEnabled(value.asBool(key))
             "streamAutoPlayNextEpisodeFallbackEnabled" -> PlayerSettingsRepository.setStreamAutoPlayNextEpisodeFallbackEnabled(value.asBool(key))
+            "stillWatchingEnabled" -> PlayerSettingsRepository.setStillWatchingEnabled(value.asBool(key))
+            "stillWatchingEpisodeThreshold" -> PlayerSettingsRepository.setStillWatchingEpisodeThreshold(
+                value.asInt(key).also { if (it !in MIN_STILL_WATCHING_EPISODE_THRESHOLD..MAX_STILL_WATCHING_EPISODE_THRESHOLD) invalid(key) },
+            )
             "streamAutoPlayPreferBingeGroup" -> PlayerSettingsRepository.setStreamAutoPlayPreferBingeGroup(value.asBool(key))
             "streamAutoPlayReuseBingeGroup" -> PlayerSettingsRepository.setStreamAutoPlayReuseBingeGroup(value.asBool(key))
             "nextEpisodeThresholdMode" -> PlayerSettingsRepository.setNextEpisodeThresholdMode(enumValue<NextEpisodeThresholdMode>(value.asString(key)))

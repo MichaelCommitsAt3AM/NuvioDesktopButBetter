@@ -1,8 +1,8 @@
 {
-  "upstreamCommit": "ba5fa773593395ea17485427c656dfc0e2538ac2",
-  "previousUpstreamCommit": "04c94b54334c6ad2a1b18f48393d2a31e0dda2fc",
-  "upstreamVersion": "0.1.41-alpha",
-  "rewriteBaseCommit": "ede345353f300114ef661954ebcc38a882408a51",
-  "mergeCommit": "3b69fb09a6bcfd53162a5cf770cc92e8f946ed26",
-  "report": "docs/UPSTREAM_SYNC_2026-12-06.md"
+  "upstreamCommit": "61ffbf9fe212bd64c37b58e6b60d891076bd3d21",
+  "previousUpstreamCommit": "ba5fa773593395ea17485427c656dfc0e2538ac2",
+  "upstreamVersion": "0.1.42-alpha",
+  "rewriteBaseCommit": "1783c9f1e62835689913b6a3808cc261e7b610eb",
+  "mergeCommit": "8167126e84f6390b4ef71def9f6a4f3bf803f82c",
+  "report": "docs/UPSTREAM_SYNC_2026-12-11.md"
 }

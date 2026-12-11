@@ -90,6 +90,7 @@ object AppearanceBridge {
         "homePreferences.setHeroEnabled" -> { HomeCatalogSettingsRepository.setHeroEnabled(params.bool("enabled")); homePreferencesSnapshot() }
         "homePreferences.setShowCatalogType" -> { HomeCatalogSettingsRepository.setShowCatalogType(params.bool("enabled")); homePreferencesSnapshot() }
         "homePreferences.setHideUnreleasedContent" -> { HomeCatalogSettingsRepository.setHideUnreleasedContent(params.bool("enabled")); homePreferencesSnapshot() }
+        "homePreferences.setFollowAddonsOrder" -> { HomeCatalogSettingsRepository.setFollowAddonsOrder(params.bool("enabled")); homePreferencesSnapshot() }
         "homePreferences.setHeroSourceEnabled" -> { HomeCatalogSettingsRepository.setHeroSourceEnabled(params.str("key"), params.bool("enabled")); homePreferencesSnapshot() }
         "homePreferences.setEnabled" -> { HomeCatalogSettingsRepository.setEnabled(params.str("key"), params.bool("enabled")); homePreferencesSnapshot() }
         "homePreferences.setCustomTitle" -> { HomeCatalogSettingsRepository.setCustomTitle(params.str("key"), params.str("title")); homePreferencesSnapshot() }
@@ -176,6 +177,7 @@ object AppearanceBridge {
         val state = HomeCatalogSettingsRepository.uiState.value
         return buildJsonObject {
             put("heroEnabled", state.heroEnabled); put("showCatalogType", state.showCatalogType); put("hideUnreleasedContent", state.hideUnreleasedContent)
+            put("followAddonsOrder", state.followAddonsOrder)
             val addons = AddonRepository.uiState.value.addons.filter { it.enabled }
             put("isCatalogLoading", addons.any { it.isRefreshing })
             putNullable("catalogErrorMessage", addons.firstOrNull { it.manifest == null && !it.errorMessage.isNullOrBlank() }?.errorMessage)
@@ -185,6 +187,7 @@ object AppearanceBridge {
                 put("addonName", item.addonName); put("isPinnedToTop", item.isPinnedToTop)
                 put("customTitle", item.customTitle); put("enabled", item.enabled); put("heroSourceEnabled", item.heroSourceEnabled)
                 put("order", item.order); put("isCollection", item.isCollection); putNullable("collectionId", item.collectionId)
+                put("canReorder", item.canReorder); putNullable("addonKey", item.addonKey)
             } }))
         }
     }

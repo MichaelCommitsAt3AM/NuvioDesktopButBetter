@@ -50,6 +50,8 @@ function panels() {
     const appendEmptyTrackState = (container, label) => { container.textContent = label; };
     const buildSourceRow = item => row(item);
     const send = () => {}, closePlayerModal = () => {};
+    // Production scrolls containers directly; record each alignment like scrollIntoView did.
+    const scrollChildIntoContainer = (container, child) => { if (child) nodes.scrollIntoView(child); };
     ${source}
     let pendingIsPlaying = null, hasReceivedPlayerControls = true, preMuteVolumeLevel = 1;
     let fullscreenExitPending = false, presentationScheduled = true, pendingSettingToastCommand = '';

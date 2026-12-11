@@ -390,6 +390,8 @@ const ALLOWED_METHODS: &[&str] = &[
     "watched.setSort",
     "watched.artwork",
     "watched.loadMore",
+    "advanced.setControllerSounds",
+    "homePreferences.setFollowAddonsOrder",
 ];
 
 fn request_is_allowed(request: &BridgeRequest) -> bool {

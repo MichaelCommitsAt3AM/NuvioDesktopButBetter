@@ -74,9 +74,9 @@ class WindowsPlayerPresentationTest {
                 putShort(2); putShort(16); put("data".toByteArray()); putInt(samples * 2)
             }.array())
             handle = NativePlayerBridge.create(
-                Pointer.nativeValue(hwnd), wav.toUri().toString(), emptyArray(), "", "", true,
+                Pointer.nativeValue(hwnd), wav.toUri().toString(), emptyArray(), "", "", "", true,
                 false, 0L, NativePlayerBridge.controlsPageUrl, 2, false, false,
-                NativePlayerEventSink { type, value ->
+                playerEvents { type, value ->
                     if (type.startsWith("bridgeControls") || type.startsWith("nativeControls")) events.add("$type=$value")
                     if (type == "nativeControlsPresented") presented.complete(true)
                     if (type == "nativeControlsFailed") presented.complete(false)
@@ -159,9 +159,9 @@ class WindowsPlayerPresentationTest {
                 }
             }
             handle = NativePlayerBridge.create(
-                Pointer.nativeValue(hwnd), wav.toUri().toString(), emptyArray(), "", "", true,
+                Pointer.nativeValue(hwnd), wav.toUri().toString(), emptyArray(), "", "", "", true,
                 false, 0L, NativePlayerBridge.controlsPageUrl, 2, false, false,
-                NativePlayerEventSink { type, value ->
+                playerEvents { type, value ->
                     if (type == "nativeControlsPresented") presented.complete(true)
                     if (type == "nativeControlsFailed") presented.complete(false)
                     if (type == "pictureInPicture") closeRequested.complete(true)
@@ -313,4 +313,10 @@ private interface PlayerTestUser32 : StdCallLibrary {
     fun GetParent(hwnd: Pointer): Pointer?
     fun GetClassNameW(hwnd: Pointer, name: CharArray, maxCount: Int): Int
     fun GetWindowLongW(hwnd: Pointer, index: Int): Int
+}
+
+// NativePlayerEventSink also carries mpv log lines now; these tests only watch events.
+private fun playerEvents(onEvent: (String, Double) -> Unit) = object : NativePlayerEventSink {
+    override fun onPlayerEvent(type: String, value: Double) = onEvent(type, value)
+    override fun onPlayerLog(prefix: String, level: Int, text: String) = Unit
 }

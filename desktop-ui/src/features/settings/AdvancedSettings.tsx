@@ -5,6 +5,7 @@ import { call, refreshFeature, useFeatureSnapshot } from '../../bridge';
 import { Dialog } from '../../components/Dialog';
 import { PageHeader } from '../../components/ui';
 import { InlineError } from '../../components/Status';
+import { setControllerSoundsEnabled } from '../../gamepad/controllerSounds';
 
 type Advanced = {
   sentrySupported: boolean;
@@ -15,6 +16,8 @@ type Advanced = {
   rendererPreferenceSupportedInThisUi: boolean;
   rendererPreferenceEnabled: boolean;
   rendererExternallyControlled: boolean;
+  controllerSoundsSupported?: boolean;
+  controllerSoundsEnabled?: boolean;
 };
 type ProfilePreference = { rememberLastProfileEnabled: boolean };
 
@@ -56,6 +59,10 @@ export function AdvancedSettingsPage() {
       {profilePreference && <section className="settings-section">
         <div className="settings-section-heading"><div><h2>Startup</h2></div></div>
         <div className="settings-control-row"><span className="settings-control-copy"><strong>Remember Last Profile</strong><span>Remember last selected profile at startup.</span></span><label className="switch" aria-label="Remember Last Profile"><input type="checkbox" checked={profilePreference.rememberLastProfileEnabled} disabled={profileBusy} onChange={event => { setProfileBusy(true); void call('profiles.rememberLast.set', { enabled: event.target.checked }).then(() => refreshFeature('profiles')).catch(cause => setError(cause instanceof Error ? cause.message : String(cause))).finally(() => setProfileBusy(false)); }} /><span /></label></div>
+      </section>}
+      {snapshot.controllerSoundsSupported && <section className="settings-section">
+        <div className="settings-section-heading"><div><h2>Navigation</h2></div></div>
+        <div className="settings-control-row"><span className="settings-control-copy"><strong>Controller &amp; Keyboard Sounds</strong><span>Play audio feedback during keyboard and controller navigation.</span></span><label className="switch" aria-label="Controller & Keyboard Sounds"><input type="checkbox" checked={snapshot.controllerSoundsEnabled ?? true} disabled={busy} onChange={event => { setControllerSoundsEnabled(event.target.checked); void run('advanced.setControllerSounds', { enabled: event.target.checked }); }} /><span /></label></div>
       </section>}
       {snapshot.rendererPreferenceSupportedInThisUi && <section className="settings-section">
         <div className="settings-section-heading"><div><h2>Windows Graphics</h2></div></div>

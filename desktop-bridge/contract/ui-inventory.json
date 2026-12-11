@@ -1,10 +1,10 @@
 {
-  "baseline": "ba5fa773593395ea17485427c656dfc0e2538ac2",
+  "baseline": "61ffbf9fe212bd64c37b58e6b60d891076bd3d21",
   "description": "Source inventory, not a reachability proof. Desktop policy/conditions must be audited in the companion checklist. Regenerate after upstream merges and review added/changed controls.",
   "entries": [
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/AppGate.kt",
-      "sha256": "1b5ddaef811ff5578b51f97ffa0746aabf56493fc229e2494f7e568164cd0145",
+      "sha256": "93d04fe1451b58ee46640f1729694987933b058e4f03ba5b55a2bcfd173ab7f0",
       "composables": [
         "AppGate"
       ],
@@ -205,7 +205,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt",
-      "sha256": "dc5c4867bb47a531bca8cbe6c97dcc13114f3cb1f72529b523d524cceaeea478",
+      "sha256": "a05ab887fd7a93467ad6fe4fb9e1cf47b0018a57adf38d8a9063249d0458a320",
       "composables": [
         "NuvioScreen",
         "NuvioSurfaceCard",
@@ -227,6 +227,7 @@
         "onConfirm",
         "onDismiss",
         "onDismissRequest",
+        "onReorder",
         "onValueChange"
       ],
       "referencedLabels": [
@@ -447,7 +448,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/HeroStretchOverscroll.kt",
-      "sha256": "97953b64f9c93951db1aa6d49e7bcc174c22276a77a6c9a93effed3735273b33",
+      "sha256": "5fc254cc2ae1586cae40d8182886a5262145e2d6f28adf557bba5eacc2f6f0f1",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -568,6 +569,22 @@
       "sha256": "1323183a69f43bf5676b9fceb24583e4fed41fb315f02e766aa23f1786c8b237",
       "composables": [],
       "actions": [],
+      "referencedLabels": []
+    },
+    {
+      "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/NuvioReorderableList.kt",
+      "sha256": "4ba6d17e7b05a00e863177d44c7491e46058b9e488b00e35147ff47a838eaba1",
+      "composables": [
+        "ProvideNuvioReorderableList",
+        "NuvioReorderableLazyColumn"
+      ],
+      "actions": [
+        "onClick",
+        "onDragStarted",
+        "onDragStopped",
+        "onMove",
+        "onReorder"
+      ],
       "referencedLabels": []
     },
     {
@@ -960,10 +977,13 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt",
-      "sha256": "fb61e4a2c44137630d3d034d8513477f1958d119cb5bc02e2bc229a680638b3d",
+      "sha256": "ec4f30e5694bfabbf66f9e1913eacc89dc1f377c0bbf753b27945c52fb3bb6f3",
       "composables": [
         "AddonsScreen",
-        "AddonsSettingsPageContent",
+        "AddonsPageHeader",
+        "AddonListRowCard",
+        "InstalledAddonRow",
+        "BuiltInUsenetAddonRow",
         "SectionHeader",
         "OverviewCard",
         "OverviewStat",
@@ -972,6 +992,7 @@
         "EmptyStateCard",
         "InstalledAddonCard",
         "BuiltInUsenetAddonCard",
+        "AddonDragHandle",
         "AddonIconBadge"
       ],
       "actions": [
@@ -986,9 +1007,8 @@
         "onDismiss",
         "onEnabledChange",
         "onInstall",
-        "onMoveDownClick",
-        "onMoveUpClick",
         "onRefreshClick",
+        "onReorder",
         "onTurnOn",
         "onValueChange"
       ],
@@ -1026,8 +1046,6 @@
         "addons_modal_failure_title",
         "addons_modal_success_message",
         "addons_modal_success_title",
-        "addons_move_down",
-        "addons_move_up",
         "addons_overview_active",
         "addons_overview_addons",
         "addons_overview_catalogs",
@@ -1037,6 +1055,7 @@
         "addons_section_overview",
         "addons_summary_id_rules",
         "addons_version_format",
+        "settings_homescreen_reorder",
         "usenet_builtin_addon_desc",
         "usenet_builtin_addon_title"
       ]
@@ -1602,7 +1621,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt",
-      "sha256": "8d80413e54818464ceb95d6d9633b44ee314c6903c1eb81e58cc06b0b1936c9b",
+      "sha256": "f214a66e7d6fba8986b491aa017647e2a450a1adf153306e2d62c547d30dcef8",
       "composables": [
         "MetaDetailsScreen",
         "DetailSectionContainer",
@@ -2013,7 +2032,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt",
-      "sha256": "5ffbddbaa25b5bde146783e59af3effe0cd726aa9b01f938ea77d1856076146d",
+      "sha256": "033f29b00f8f942d0ff094022e842d444b0b664834d123a65d08556fb6294b4e",
       "composables": [
         "HomeScreen"
       ],
@@ -2544,7 +2563,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenModalHosts.kt",
-      "sha256": "f0548421c620cf188276e1ae0b66cd5b25d00505e41f0aa975136d15a2b59730",
+      "sha256": "2a53f5f4bf83307c3880199f78c66bfe3d532d101978453b1bc6861515e1c86c",
       "composables": [
         "PlayerScreenModalHosts"
       ],
@@ -2571,7 +2590,6 @@
         "onEpisodeStreamSelected",
         "onEpisodeStreamsRequested",
         "onEpisodesPanelDismissed",
-        "onFetchAddonSubtitles",
         "onFilterSelected",
         "onKeepAudioAmplificationChanged",
         "onNextEpisodeAutoPlayCountdownChanged",
@@ -2639,7 +2657,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeEffects.kt",
-      "sha256": "300fd02b0d95acf0bc61dd4c5bc4a15cad510cdb6a7eb3e24ef715cb203018a4",
+      "sha256": "fc20b48ded46b7c3c2ac64725db118e8b376a845f36260600ee8f9b56d4011ed",
       "composables": [],
       "actions": [],
       "referencedLabels": [
@@ -2682,7 +2700,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeParty.kt",
-      "sha256": "b421f27334d68e68e3f77f3461aafd57ca5970f8059ce17197713f82bdee7d01",
+      "sha256": "631e631281a9c06e82fdd08ef1b5bf16f907b50f1b7d11cc9ed13e9da3bedf75",
       "composables": [
         "PartyStatusPill"
       ],
@@ -2772,7 +2790,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimePlaybackActions.kt",
-      "sha256": "fd14712d0e2ca83d260bc37369cb2813b75a0902608cf5ce6d0b73b581acba8b",
+      "sha256": "aaef61286955fb0a68cad2f8013493e67adb66004def0bd303c53b687e25fcb4",
       "composables": [],
       "actions": [],
       "referencedLabels": [
@@ -2792,7 +2810,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeSourceActions.kt",
-      "sha256": "c708955340508ba62c90f25412ff7d46b5e794e369ff40c36f4511037260841c",
+      "sha256": "0707d0aa732f9dd4526e99443a7f4fbfd998bb763c832f251f3983d0d787423d",
       "composables": [],
       "actions": [
         "onCountdownChanged",
@@ -2819,7 +2837,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt",
-      "sha256": "8d9ff81b7b89bd11fbf024f81e6f0d50547bc7db241f3aa59daa5d0e0f877fbf",
+      "sha256": "4795638f4a66a7f2f75d45b5001286812468cde78020b2aabff85da75d5d7cbc",
       "composables": [],
       "actions": [],
       "referencedLabels": []
@@ -2837,14 +2855,14 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeTrackActions.kt",
-      "sha256": "52bba0681013705b7c3172c2c5732d005d1b187a98d0e3740954aa94d56a494e",
+      "sha256": "7af78ca4bfa337f87ff47b54a7f6d92b4fac32a85814852076bc82dc63f795e9",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt",
-      "sha256": "17682ea2f7ed9455b6697de8f6895ec85a074abc151ff9e233b8dcd07272c4d8",
+      "sha256": "2880a443ceb7b2866b486de5de9b179a4f52a18ba8318df8144c3db28841da36",
       "composables": [],
       "actions": [
         "onAddonSubtitleSelected",
@@ -2864,6 +2882,7 @@
         "onChapterSelected",
         "onChaptersClick",
         "onConfirm",
+        "onContinueStillWatching",
         "onControllerReady",
         "onDismiss",
         "onDismissError",
@@ -2877,7 +2896,7 @@
         "onEpisodesClick",
         "onEpisodesPanelDismissed",
         "onError",
-        "onFetchAddonSubtitles",
+        "onExitStillWatching",
         "onInitialPositionHandled",
         "onInteraction",
         "onKeepAudioAmplificationChanged",
@@ -2952,6 +2971,7 @@
         "autosync_status_no_reference",
         "autosync_status_not_needed",
         "autosync_status_synced",
+        "autosync_status_title",
         "cd_stream_info",
         "collections_tab_all",
         "compose_action_off",
@@ -2974,17 +2994,18 @@
         "compose_player_episode_code_full",
         "compose_player_episode_title_format",
         "compose_player_episodes",
-        "compose_player_fetch_subtitles",
         "compose_player_font_size",
         "compose_player_go_back",
         "compose_player_languages",
         "compose_player_loading_lines",
         "compose_player_lock_controls",
+        "compose_player_mute",
         "compose_player_muted",
         "compose_player_no_audio_tracks_available",
         "compose_player_no_episodes_available",
         "compose_player_no_streams_found",
         "compose_player_no_subtitle_lines_found",
+        "compose_player_no_subtitles_found",
         "compose_player_none",
         "compose_player_outline",
         "compose_player_outline_color",
@@ -2997,12 +3018,14 @@
         "compose_player_pip_restore",
         "compose_player_pip_window_title",
         "compose_player_playback_error",
-        "compose_player_playback_speed",
         "compose_player_playing",
         "compose_player_reload",
         "compose_player_reset",
         "compose_player_select_addon_subtitle_first",
+        "compose_player_show_elapsed_time",
+        "compose_player_show_remaining_time",
         "compose_player_sources",
+        "compose_player_speed",
         "compose_player_style",
         "compose_player_subs",
         "compose_player_subtitle_delay",
@@ -3010,6 +3033,7 @@
         "compose_player_tap_to_unlock",
         "compose_player_text_opacity",
         "compose_player_unlock_controls",
+        "compose_player_unmute",
         "compose_player_volume_level",
         "compose_player_youre_watching",
         "detail_btn_play",
@@ -3032,6 +3056,9 @@
         "player_skip_outro",
         "player_skip_recap",
         "player_skip_to_post_credits",
+        "player_still_watching_countdown",
+        "player_still_watching_exit",
+        "player_still_watching_title",
         "player_torrent_connecting_status",
         "player_torrent_fetching_metadata",
         "player_torrent_loading_status",
@@ -3063,7 +3090,9 @@
         "subtitle_reset_appearance",
         "subtitle_shadow",
         "subtitle_shadow_opacity",
-        "subtitle_shadow_size"
+        "subtitle_shadow_size",
+        "unit_bytes_gb",
+        "unit_bytes_mb"
       ]
     },
     {
@@ -3125,7 +3154,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/SubtitleModal.kt",
-      "sha256": "4f73ae0efbb3bbeaa40331ea06917b506ed9499ebf8e9d5d15d69ff9906cc533",
+      "sha256": "68b9438053f7bc0b7f4cd01d105698972a0f5db30c42c51403e2a28ee061bb68",
       "composables": [
         "SubtitleModal",
         "SubtitleRail",
@@ -3143,7 +3172,6 @@
         "onBuiltInTrackSelected",
         "onClick",
         "onDismiss",
-        "onFetchAddonSubtitles",
         "onStyleChanged",
         "onSubtitleDelayChanged",
         "onSubtitleDelayReset"
@@ -3151,8 +3179,8 @@
       "referencedLabels": [
         "addon_title",
         "compose_player_built_in",
-        "compose_player_fetch_subtitles",
         "compose_player_languages",
+        "compose_player_no_subtitles_found",
         "compose_player_none",
         "compose_player_style",
         "compose_player_subtitles",
@@ -3427,14 +3455,14 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AddonsSettingsPage.kt",
-      "sha256": "bfb91f35db511b40756e958509969445c9235d0d12167e68be691a5f5e4b0b60",
+      "sha256": "e738dcdd1900f71b269e81dab1ccd2e490ab4bd976cba260cd48c8c5a6cdcc7c",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt",
-      "sha256": "d271b3e630219931b6e033d34bdc04d31e197dd0d24f6c97ed51494441e56cc3",
+      "sha256": "9ac226665e8cabcd5baedd030b07704b44d851c78e0dbb60441666cc9fa795e5",
       "composables": [
         "SentrySettingsDialog",
         "SentryInfoSection"
@@ -3468,6 +3496,8 @@
         "settings_advanced_clear_cw_cache",
         "settings_advanced_clear_cw_cache_done",
         "settings_advanced_clear_cw_cache_subtitle",
+        "settings_advanced_controller_sounds",
+        "settings_advanced_controller_sounds_description",
         "settings_advanced_discord_rich_presence",
         "settings_advanced_discord_rich_presence_description",
         "settings_advanced_opengl_renderer",
@@ -3476,6 +3506,7 @@
         "settings_advanced_remember_last_profile",
         "settings_advanced_remember_last_profile_description",
         "settings_advanced_section_cache",
+        "settings_advanced_section_controller",
         "settings_advanced_section_diagnostics",
         "settings_advanced_section_discord",
         "settings_advanced_section_startup",
@@ -3784,11 +3815,12 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/HomescreenSettingsPage.kt",
-      "sha256": "8bbdd73c24ff8327bb3a3d0f9e9f6767d7af07b319bd0d84f6bc95d83130adde",
+      "sha256": "01ab152c7afb3b6113ba41ec3041b28a70c5a03d7bb2eca18c312c40c3be21d3",
       "composables": [
         "HeroSourcesDropdown",
         "HomescreenSummaryCard",
-        "HomescreenCatalogList"
+        "HomescreenCatalogEntryRow",
+        "HomescreenCollapsedAddonRow"
       ],
       "actions": [
         "onActionClick",
@@ -3808,6 +3840,8 @@
         "layout_hide_unreleased_sub",
         "settings_homescreen_empty_message",
         "settings_homescreen_empty_title",
+        "settings_homescreen_follow_addons_order",
+        "settings_homescreen_follow_addons_order_description",
         "settings_homescreen_keep_home_focused",
         "settings_homescreen_limit_reached",
         "settings_homescreen_load_failed_title",
@@ -4512,7 +4546,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsFullScreenPages.kt",
-      "sha256": "6707ae5ad300d6aac0f69f57b470de3a33154403aa2e5c37fd876321c6c0d9d2",
+      "sha256": "d98d4952f53e1ff25ea4e8a300ce50583cfcd2c4baed0961cdedd99f38dcca55",
       "composables": [
         "HomescreenSettingsScreen",
         "MetaScreenSettingsScreen",
@@ -4522,7 +4556,8 @@
         "AccountSettingsScreen"
       ],
       "actions": [
-        "onBack"
+        "onBack",
+        "onReorder"
       ],
       "referencedLabels": [
         "compose_settings_page_account",
@@ -4564,7 +4599,7 @@
     },
     {
       "source": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt",
-      "sha256": "8b8f77a16e961be94f89582c85954ef07acdb0b3fcf06fab8bb662f4d998ab30",
+      "sha256": "b89c05efd86837ba6bf56c4e388b6ede4aa8c4d59bb736977202f26ed3e41468",
       "composables": [
         "SettingsScreen",
         "MobileSettingsScreen",
@@ -4599,6 +4634,7 @@
         "onPluginsClick",
         "onPosterCustomizationClick",
         "onQueryChange",
+        "onReorder",
         "onRequestedPageConsumed",
         "onReveal",
         "onServerClick",
@@ -5666,21 +5702,21 @@
     },
     {
       "source": "composeApp/src/desktopMain/resources/player-ui/controls.css",
-      "sha256": "97623ffb09120e0aae204f3efb4e204f894a9cf266fdec8b9cf497f2b39dacd8",
+      "sha256": "8b4dc4cf2f3f4e23bc19114420aae1a92988e481f1ec271f36895f96ef28eacb",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/desktopMain/resources/player-ui/controls.html",
-      "sha256": "52676421aa3a54f67753d4f6813620397452f97361293921565425a063f99eb7",
+      "sha256": "ddd0bb35922109520a363555f9f6516fb06598cd46c2ec4cdbe976d3526400d9",
       "composables": [],
       "actions": [],
       "referencedLabels": []
     },
     {
       "source": "composeApp/src/desktopMain/resources/player-ui/controls.js",
-      "sha256": "ba3e46adfaa99943ea260b038b7de339c09dcd821dc857e3052005372c478faf",
+      "sha256": "e43e551f0951970cfd2cca85640d4f1ccdcc59d391f08b723138776899bce9b0",
       "composables": [],
       "actions": [
         "onEpisodesModalClosed",

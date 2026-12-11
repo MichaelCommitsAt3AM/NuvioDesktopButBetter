@@ -11,7 +11,7 @@ if (!jars.length) throw new Error('Stage the Kotlin bridge before bundling Java.
 writeFileSync(path.join(backend, 'classpath.txt'), jars.map(name => 'lib/' + name).join(path.delimiter));
 if (!process.env.JAVA_HOME) throw new Error('JAVA_HOME must point to the release JDK.');
 if (!existsSync(runtime)) {
-  const modules = ['java.base', 'java.desktop', 'java.instrument', 'java.logging', 'java.management', 'java.naming', 'java.net.http', 'java.prefs', 'java.sql', 'java.xml', 'jdk.accessibility', 'jdk.charsets', 'jdk.crypto.ec', 'jdk.httpserver', 'jdk.management', 'jdk.unsupported', 'jdk.zipfs'];
+  const modules = ['java.base', 'java.desktop', 'java.instrument', 'java.logging', 'java.management', 'java.naming', 'java.net.http', 'java.prefs', 'java.sql', 'java.xml', 'jdk.accessibility', 'jdk.charsets', 'jdk.crypto.ec', 'jdk.httpserver', 'jdk.management', 'jdk.net', 'jdk.security.auth', 'jdk.unsupported', 'jdk.zipfs'];
   const result = spawnSync(path.join(process.env.JAVA_HOME, 'bin', process.platform === 'win32' ? 'jlink.exe' : 'jlink'), ['--add-modules', modules.join(','), '--strip-debug', '--no-header-files', '--no-man-pages', '--output', runtime], { stdio: 'inherit' });
   if (result.error || result.status !== 0) throw new Error('Failed to bundle Java: ' + (result.error?.message ?? result.status));
 }

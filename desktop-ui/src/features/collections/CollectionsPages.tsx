@@ -193,7 +193,7 @@ function CollectionEditorContent() {
   if (!editor) return <div className="page collections-page"><div className="loading-block"><LoaderCircle className="spin" size={22} /> Loading collection editor…</div></div>;
   const folder = editor.editingFolder;
   return <div className="page collections-page collection-editor-page">
-    <header className="ce-header"><button type="button" className="back-button ce-back" aria-label="Back" onClick={() => { void act('collections.editor.cancel').then(() => navigate('/collections')); }}><ArrowLeft size={18} /></button><h1>{editor.isNew ? 'New Collection' : 'Edit Collection'}</h1></header>
+    <header className="ce-header"><button type="button" className="back-button ce-back" aria-label="Back" onClick={() => { void act('collections.editor.cancel').then(() => navigate('/collections')); }}><ArrowLeft size={24} /></button><h1>{editor.isNew ? 'New Collection' : 'Edit Collection'}</h1></header>
     {error && <InlineError message={error} />}
     <div className="ce-stack">
       <DraftInput className="ce-input" value={editor.title} onCommit={(title) => commitEditorDraft('collections.editor.setTitle', { title })} placeholder="Collection name" aria-label="Collection name" />

@@ -48,14 +48,12 @@ describe('shared Kotlin settings rows in Detail Page', () => {
     fireEvent.click(screen.getByLabelText('Show CAST'));
     await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('metadataSettings.setSectionEnabled', { section: 'CAST', enabled: false }));
   });
-  it('saves keyboard and drag reordering by section keys', async () => {
+  it('saves keyboard reordering by section keys and never starts a native drag', async () => {
     page(); fireEvent.keyDown(screen.getByLabelText('Reorder CAST'), { key: 'ArrowDown' });
     await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('metadataSettings.move', { fromSection: 'CAST', toSection: 'COMMENTS' }));
     await waitFor(() => expect(screen.getByLabelText('Reorder CAST')).toBeEnabled());
-    fireEvent.dragStart(screen.getByLabelText('Reorder CAST'), { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
-    const target = screen.getByLabelText('Show TRAILERS').closest('article')!;
-    fireEvent.dragOver(target); expect(target).toHaveClass('drop-target'); fireEvent.drop(target);
-    await waitFor(() => expect(bridge.call).toHaveBeenCalledWith('metadataSettings.move', { fromSection: 'CAST', toSection: 'TRAILERS' }));
+    // Pointer drags are covered by usePointerSettingsReorder.test; native HTML drag would cancel them.
+    expect(screen.getByLabelText('Reorder CAST')).toHaveAttribute('draggable', 'false');
   });
   it('limits tab groups, lets selected sections leave, and hides chips on disabled sections', async () => {
     bridge.snapshot.items = [section('CAST', { tabGroup: 1 }), section('COMMENTS', { tabGroup: 1 }), section('TRAILERS', { tabGroup: 1 }), section('COLLECTION'), section('EPISODES', { enabled: false })];

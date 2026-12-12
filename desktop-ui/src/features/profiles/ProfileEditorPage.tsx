@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, CheckCircle2, ChevronDown, Shield, Trash2, UserRound, WandSparkles } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, ChevronDown, Shield, Trash2, UserRound, WandSparkles } from 'lucide-react';
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '../../components/ui';
@@ -11,6 +11,7 @@ import { call } from '../../bridge';
 import type { ProfileAddonChoice } from '../../generated/contract';
 import './profileSharing.css';
 import './profileEditorParity.css';
+import '../settings/choiceDialog.css';
 
 const defaultColor = '#1E88E5';
 const kidsServiceUrl = 'https://kids-screen.vercel.app';
@@ -213,8 +214,8 @@ export function ProfileEditorPage() {
       <div className={`profile-editor-footer${isEditing ? ' is-editing' : ''}`}><button className="button primary" disabled={saving || creationIncomplete || !name.trim() || urlInvalid || !validAddonSource || !validSettingsSource || !copyReady}>{saving ? 'Saving…' : isEditing ? 'Save changes' : 'Create Profile'}</button>{profile && profile.id > 1 && <button type="button" className="button destructive" disabled={saving || deleting} onClick={() => { setDeleteError(''); setConfirmDelete(true); }}>Delete profile</button>}</div>
     </form>
     {confirmDelete && profile && <Dialog label={`Delete ${profile.name}`} onClose={() => { if (!deleting) setConfirmDelete(false); }}><div className="dialog-head"><strong>Delete {profile.name}?</strong></div><p className="muted">This permanently removes this profile and its profile-specific settings.</p>{deleteError && <p className="form-error" role="alert">{deleteError}</p>}<div className="dialog-actions"><button type="button" className="button secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>Cancel</button><button type="button" className="button destructive" disabled={deleting} onClick={() => void removeProfile()}><Trash2 size={15} />{deleting ? 'Deleting…' : 'Delete profile'}</button></div></Dialog>}
-    {sourcePickerOpen && <Dialog label={isEditing ? 'Import from profile' : 'Sync with profile'} onClose={() => setSourcePickerOpen(false)} className="settings-choice-dialog profile-source-dialog"><h2>{isEditing ? 'Import from profile' : 'Sync with profile'}</h2><div className="settings-dialog-options">{availableProfiles.map(item => <button type="button" className="settings-dialog-option" aria-pressed={item.id === addonSyncProfileId} key={item.id} onClick={() => { setAddonSyncProfileId(item.id); setSourcePickerOpen(false); }}><span>{item.name}</span><span className={`settings-radio ${item.id === addonSyncProfileId ? 'selected' : ''}`} aria-hidden="true" /></button>)}</div></Dialog>}
-    {settingsPickerOpen && <Dialog label="Copy settings from profile" onClose={() => setSettingsPickerOpen(false)} className="settings-choice-dialog profile-source-dialog"><h2>Copy settings from profile</h2><div className="settings-dialog-options">{availableProfiles.map(item => <button type="button" className="settings-dialog-option" aria-pressed={item.id === settingsSyncProfileId} key={item.id} onClick={() => { setSettingsSyncProfileId(item.id); setSettingsPickerOpen(false); }}><span>{item.name}</span><span className={`settings-radio ${item.id === settingsSyncProfileId ? 'selected' : ''}`} aria-hidden="true" /></button>)}</div></Dialog>}
+    {sourcePickerOpen && <Dialog label={isEditing ? 'Import from profile' : 'Sync with profile'} onClose={() => setSourcePickerOpen(false)} className="settings-choice-dialog profile-source-dialog"><h2>{isEditing ? 'Import from profile' : 'Sync with profile'}</h2><div className="settings-dialog-options">{availableProfiles.map(item => <button type="button" className={`settings-dialog-option${item.id === addonSyncProfileId ? ' selected' : ''}`} aria-pressed={item.id === addonSyncProfileId} key={item.id} onClick={() => { setAddonSyncProfileId(item.id); setSourcePickerOpen(false); }}><span>{item.name}</span>{item.id === addonSyncProfileId && <Check size={20} aria-hidden="true" />}</button>)}</div></Dialog>}
+    {settingsPickerOpen && <Dialog label="Copy settings from profile" onClose={() => setSettingsPickerOpen(false)} className="settings-choice-dialog profile-source-dialog"><h2>Copy settings from profile</h2><div className="settings-dialog-options">{availableProfiles.map(item => <button type="button" className={`settings-dialog-option${item.id === settingsSyncProfileId ? ' selected' : ''}`} aria-pressed={item.id === settingsSyncProfileId} key={item.id} onClick={() => { setSettingsSyncProfileId(item.id); setSettingsPickerOpen(false); }}><span>{item.name}</span>{item.id === settingsSyncProfileId && <Check size={20} aria-hidden="true" />}</button>)}</div></Dialog>}
     {pinAction && profile && <ProfilePinManager action={pinAction} profile={profile} onClose={() => setPinAction(null)} onDone={() => setPinAction(null)} />}
   </div>;
 }

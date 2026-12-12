@@ -69,7 +69,7 @@ export const settingsSearchEntries: SettingsSearchEntry[] = [
   row('secondary-subtitles', 'Secondary preferred subtitle language', 'Set a fallback subtitle language.', 'Playback', 'Subtitle & Audio', '/settings/playback'),
   row('subtitle-auto-sync', 'Subtitle auto sync', 'Align external subtitles with the playing video.', 'Playback', 'Subtitle auto sync', '/settings/playback'),
   row('subtitle-sync-mode', 'Thorough subtitle search', 'Continue searching subtitle references for a stronger match.', 'Playback', 'Subtitle auto sync', '/settings/playback'),
-  row('subtitle-sync-tolerance', 'Sync tolerance', 'Keep original timing for corrections within the selected tolerance.', 'Playback', 'Subtitle auto sync', '/settings/playback'),
+  row('subtitle-sync-tolerance', 'Auto Sync Tolerance', 'Keep the original subtitle timing when the sync would move it by no more than this.', 'Playback', 'Subtitle auto sync', '/settings/playback'),
   row('chapters', 'Show chapters', 'Navigate embedded video chapters.', 'Playback', 'Player', '/settings/playback'),
   row('chapter-title', 'Show chapter title', 'Show the current chapter name above the progress bar.', 'Playback', 'Player', '/settings/playback'),
   row('subtitle-style', 'Subtitle style', 'Adjust subtitle color, background, outline, size, and position.', 'Playback', 'Subtitle & Audio', '/settings/playback'),

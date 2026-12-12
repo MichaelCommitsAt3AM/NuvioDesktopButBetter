@@ -21,3 +21,4 @@
 .profiles-page>.profile-preference{margin-bottom:calc(12px * var(--ui-scale,1))}
 
 .profile-editor-footer>span{display:flex;align-items:center}
+.settings-cycle-row{width:100%;border-top:0;border-right:0;border-left:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.settings-cycle-row:hover{background:rgba(255,255,255,.035)}

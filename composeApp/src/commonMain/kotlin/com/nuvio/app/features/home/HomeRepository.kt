@@ -61,6 +61,9 @@ object HomeRepository {
     private var lastPublishedCatalogHeroEmpty: Boolean = true
     private var lastErrorMessage: String? = null
     private var publishedSectionsByKey: Map<String, HomeCatalogSection> = emptyMap()
+    // The request whose catalog hero is on screen. While that request keeps loading,
+    // its hero is kept as is so later catalog pages do not reshuffle the banner.
+    private var publishedHeroRequestKey: String? = null
 
     fun refresh(
         addons: List<ManagedAddon>,
@@ -167,6 +170,7 @@ object HomeRepository {
                 }
                 .mapTo(mutableSetOf(), HomeCatalogDefinition::cacheKey)
             val attemptedKeys = mutableSetOf<String>()
+            val previewedKeys = mutableSetOf<String>()
             var firstErrorMessage: String? = null
             forEachHomeCatalogUpdate<HomeCatalogDefinition, HomeCatalogUpdate>(prioritizedRequests, HOME_CATALOG_FETCH_BATCH_SIZE, fetch = { request, publish ->
                 try {
@@ -194,15 +198,19 @@ object HomeRepository {
                 }
                 if (firstErrorMessage == null) firstErrorMessage = result.exceptionOrNull()?.message
                 // A hero source counts as resolved once its full fetch finished
-                // (success or failure), not on a first-page preview.
+                // (success or failure) or its first page has items. Desktop fetches
+                // several pages per row, and waiting for all of them left the hero
+                // empty long after every row had painted.
                 if (complete) attemptedKeys += request.cacheKey
-                val heroSourcesResolved = attemptedKeys.containsAll(heroSourceKeys)
+                if (section?.items?.isNotEmpty() == true) previewedKeys += request.cacheKey
+                val heroSourcesResolved = heroSourceKeys.all { it in attemptedKeys || it in previewedKeys }
                 cachedSections = loadedSections.toMap()
                 lastErrorMessage = firstErrorMessage
                 publishCurrentState(
                     isLoading = true,
                     requestKey = requestKey,
                     heroSourcesResolved = heroSourcesResolved,
+                    keepPublishedHero = true,
                 )
             }
 
@@ -214,6 +222,7 @@ object HomeRepository {
             publishCurrentState(
                 isLoading = false,
                 requestKey = requestKey,
+                keepPublishedHero = true,
             )
             ensureCollectionHeroFallback(
                 addons = activeAddons,
@@ -254,6 +263,7 @@ object HomeRepository {
         lastPublishedCatalogHeroEmpty = true
         lastErrorMessage = null
         publishedSectionsByKey = emptyMap()
+        publishedHeroRequestKey = null
         _uiState.value = HomeUiState()
     }
 
@@ -261,6 +271,7 @@ object HomeRepository {
         isLoading: Boolean,
         requestKey: String?,
         heroSourcesResolved: Boolean = !isLoading,
+        keepPublishedHero: Boolean = false,
     ) {
         val snapshot = HomeCatalogSettingsRepository.snapshot()
         val preferences = snapshot.preferences
@@ -333,7 +344,13 @@ object HomeRepository {
             return
         }
 
-        val catalogHeroItems = if (snapshot.heroEnabled) {
+        val keptHeroItems = _uiState.value.heroItems.takeIf {
+            keepPublishedHero && snapshot.heroEnabled && it.isNotEmpty() &&
+                requestKey != null && requestKey == publishedHeroRequestKey
+        }
+        val catalogHeroItems = if (keptHeroItems != null) {
+            keptHeroItems
+        } else if (snapshot.heroEnabled) {
             val heroRandom = Random((requestKey?.hashCode() ?: 0).absoluteValue + 1)
             currentDefinitions
                 .filter { definition -> preferences[definition.key]?.heroSourceEnabled != false }
@@ -347,6 +364,7 @@ object HomeRepository {
             emptyList()
         }
         lastPublishedCatalogHeroEmpty = snapshot.heroEnabled && catalogHeroItems.isEmpty()
+        publishedHeroRequestKey = requestKey.takeIf { catalogHeroItems.isNotEmpty() }
         val heroItems = if (snapshot.heroEnabled) {
             catalogHeroItems.ifEmpty { cachedCollectionHeroItems }
         } else {

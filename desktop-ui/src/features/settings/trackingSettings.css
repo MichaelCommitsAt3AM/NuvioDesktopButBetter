@@ -37,11 +37,11 @@ body:has(.settings-desktop:where([data-tab-active="true"])) .tracking-picker .di
 body:has(.settings-desktop:where([data-tab-active="true"])) .tracking-picker h2,body:has(.settings-desktop:where([data-tab-active="true"])) .tracking-picker .tracking-picker-subtitle{padding:0 26px;margin:0 0 6.48px}
 body:has(.settings-desktop:where([data-tab-active="true"])) .tracking-picker h2{font-size:24px;line-height:31px;font-weight:600}
 body:has(.settings-desktop:where([data-tab-active="true"])) .tracking-picker .tracking-picker-subtitle{font-size:16px;line-height:24px;color:#989da2;margin-bottom:12.96px}
-.tracking-picker-options{max-height:520px;overflow:auto}
-.tracking-picker-options button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 26px;background:none;border:0;border-top:1px solid #ffffff08;color:inherit;text-align:left;font:inherit;cursor:pointer}
-.tracking-picker-options button:first-child{border-top:0}.tracking-picker-options button:disabled{opacity:.5;cursor:default}
-.tracking-picker-options button:not(:disabled):hover{background:#ffffff05}.tracking-picker-options button>span{display:grid;gap:4.32px;flex:1}
-.tracking-picker-options strong{font-size:18px;line-height:24px;font-weight:400}.tracking-picker-options small{font-size:16px;line-height:22px;color:#989da2}.tracking-picker-options svg{flex:none;color:var(--app-accent)}
+.tracking-picker-options{display:grid;gap:8.64px;max-height:520px;overflow:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.tracking-picker-options button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12.96px;padding:12.96px 15.12px;background:rgba(255,255,255,.06);border:0;border-radius:12.96px;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.tracking-picker-options button[aria-checked=true]{background:color-mix(in srgb,var(--app-accent) 15%,transparent)}.tracking-picker-options button[aria-checked=true] strong{font-weight:600}.tracking-picker-options button:disabled{opacity:.5;cursor:default}
+.tracking-picker-options button:not(:disabled):not([aria-checked=true]):hover{background:rgba(255,255,255,.1)}.tracking-picker-options button>span{display:grid;gap:4.32px;flex:1}
+.tracking-picker-options strong{font-size:18px;line-height:24px;font-weight:400}.tracking-picker-options small{font-size:12.96px;line-height:1.35;color:#989da2}.tracking-picker-options svg{flex:none;color:var(--app-accent)}
 .tracking-picker .dialog-actions{display:flex;justify-content:flex-end;padding:13px 26px 0;gap:10px}
 .tracking-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}
 .tracking-dialog .button.danger{background:none;color:var(--danger,#ffb4ab)}

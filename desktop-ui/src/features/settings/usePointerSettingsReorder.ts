@@ -13,6 +13,9 @@ export function usePointerSettingsReorder<T extends { key: string; isPinnedToTop
     startY: number; startTop: number; y: number; keys: string[]; original: string[];
   } | null>(null);
   const frame = useRef(0);
+  // Window listeners follow the pointer even when React re-inserts the dragged row, which drops
+  // pointer capture in Chromium/WebView2.
+  const detach = useRef<() => void>(() => {});
   const before = useRef(new Map<string, number>());
   const signature = items.map(item => item.key).join('|');
   const orderedItems = preview ? preview.map(key => items.find(item => item.key === key)).filter((item): item is T => !!item) : items;
@@ -64,7 +67,7 @@ export function usePointerSettingsReorder<T extends { key: string; isPinnedToTop
   function stop(cancel: boolean) {
     const current = session.current;
     if (!current) return;
-    session.current = null; cancelAnimationFrame(frame.current);
+    session.current = null; cancelAnimationFrame(frame.current); detach.current(); detach.current = () => {};
     if (current.handle.hasPointerCapture?.(current.pointerId)) current.handle.releasePointerCapture(current.pointerId);
     setActive(null); setOffset(0); visualOffset.current = 0;
     const from = current.original.indexOf(current.key);
@@ -78,7 +81,7 @@ export function usePointerSettingsReorder<T extends { key: string; isPinnedToTop
     // Profile changes/removal must cancel a drag rather than save it to another profile.
     if (current && (items.length !== current.original.length || items.some(item => !current.original.includes(item.key)))) stop(true);
   }, [signature]);
-  useEffect(() => () => { session.current = null; cancelAnimationFrame(frame.current); }, []);
+  useEffect(() => () => { session.current = null; cancelAnimationFrame(frame.current); detach.current(); }, []);
 
   function scroll() {
     const current = session.current;
@@ -106,11 +109,18 @@ export function usePointerSettingsReorder<T extends { key: string; isPinnedToTop
           const keys = input.current.items.map(item => item.key);
           session.current = { key: item.key, pointerId: event.pointerId, handle: event.currentTarget, list, startY: event.clientY, y: event.clientY, startTop: row.getBoundingClientRect().top, keys, original: [...keys] };
           setPreview(keys); setActive(item.key); frame.current = requestAnimationFrame(scroll);
+          const pointerId = event.pointerId;
+          const move = (next: PointerEvent) => { if (session.current?.pointerId !== next.pointerId) return; session.current.y = next.clientY; position(); };
+          const up = (next: PointerEvent) => { if (session.current?.pointerId === next.pointerId) stop(false); };
+          const cancel = (next: PointerEvent) => { if (next.pointerId === pointerId) stop(true); };
+          window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
+          detach.current = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
         },
         onPointerMove: event => { if (session.current?.pointerId !== event.pointerId) return; session.current.y = event.clientY; position(); },
         onPointerUp: event => { if (session.current?.pointerId === event.pointerId) stop(false); },
         onPointerCancel: () => stop(true),
-        onLostPointerCapture: () => stop(true),
+        // Moving the dragged row in the DOM releases capture; the window listeners keep the drag going.
+        onLostPointerCapture: () => {},
       },
     };
   }

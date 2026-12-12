@@ -45,4 +45,18 @@ describe('pointer settings reordering', () => {
     fireEvent.pointerCancel(handle);
     expect(commit).not.toHaveBeenCalled();
   });
+  it('keeps dragging across several rows after the DOM move drops pointer capture', async () => {
+    render(<Harness />);
+    const handle = screen.getByLabelText('Reorder A');
+    expect(handle).toHaveAttribute('draggable', 'false');
+    fireEvent.pointerDown(handle, { button: 0, clientY: 50 });
+    fireEvent.pointerMove(window, { clientY: 180 });
+    expect(order()).toEqual(['B', 'A', 'C']);
+    // Chromium releases capture when React re-inserts the dragged row; that must not end the drag.
+    fireEvent.lostPointerCapture(handle);
+    fireEvent.pointerMove(window, { clientY: 280 });
+    expect(order()).toEqual(['B', 'C', 'A']);
+    fireEvent.pointerUp(window, { clientY: 280 });
+    await waitFor(() => expect(commit).toHaveBeenCalledWith('A', 'C'));
+  });
 });

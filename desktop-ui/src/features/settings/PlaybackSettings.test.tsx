@@ -27,6 +27,17 @@ describe('stepped playback sliders', () => {
     fireEvent.change(slider, { target: { value: '3' } }); fireEvent.keyUp(slider, { key: 'ArrowRight' });
     expect(save).toHaveBeenCalledWith(3);
   });
+  it('labels index-based stops with a formatter, like the Kotlin stream timeout slider', () => {
+    const save = vi.fn();
+    const seconds = [0, 1, 2, 2147483647];
+    render(<SteppedSlider title="Stream wait timeout" value={2} min={0} max={3} format={(index) => seconds[index] === 0 ? 'Instant' : seconds[index] === 2147483647 ? 'Unlimited' : `${seconds[index]}s`} onSave={save} />);
+    const slider = screen.getByRole('slider', { name: 'Stream wait timeout' });
+    expect(slider).toHaveAttribute('aria-valuetext', '2s');
+    fireEvent.change(slider, { target: { value: '3' } });
+    expect(slider).toHaveAttribute('aria-valuetext', 'Unlimited');
+    fireEvent.pointerUp(slider);
+    expect(save).toHaveBeenCalledWith(3);
+  });
 });
 describe('Kotlin Skip Segments flow', () => {
   it('separates detection from automatic skipping and preserves source-ordered summary', async () => {

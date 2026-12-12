@@ -10,6 +10,7 @@ import { ReorderableSettingsRow } from './ReorderableSettingsRow';
 import { usePointerSettingsReorder } from './usePointerSettingsReorder';
 import { SteppedSlider } from './SteppedSlider';
 import { SkipSegmentSettings } from './SkipSegmentSettings';
+import './choiceDialog.css';
 
 type PlaybackSnapshot = {
   showLoadingOverlay: boolean; showPlayerLoadingStatus: boolean; pauseOverlayEnabled: boolean; showParentalGuide: boolean;
@@ -64,7 +65,7 @@ function Select({ title, value, values, labels, onChange, description }: { title
   const selectedLabel = labels[values.indexOf(value)] ?? value;
   return <>
     <button type="button" className="settings-choice-row" onClick={() => setOpen(true)}><span><strong>{title}</strong>{description && <small>{description}</small>}<span>{selectedLabel}</span></span><ChevronRight size={17} /></button>
-    {open && <Dialog label={title} onClose={() => setOpen(false)} className="settings-choice-dialog"><h2>{title}</h2><div className="settings-dialog-options">{values.map((item, index) => <button type="button" className="settings-dialog-option" key={item} onClick={() => { onChange(item); setOpen(false); }}><span>{labels[index] ?? item}</span><span className={`settings-radio ${item === value ? 'selected' : ''}`} aria-hidden="true" /></button>)}</div><div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setOpen(false)}>Done</button></div></Dialog>}
+    {open && <Dialog label={title} onClose={() => setOpen(false)} className="settings-choice-dialog"><h2>{title}</h2><div className="settings-dialog-options">{values.map((item, index) => <button type="button" role="radio" aria-checked={item === value} className={`settings-dialog-option${item === value ? ' selected' : ''}`} key={item} onClick={() => { onChange(item); setOpen(false); }}><span>{labels[index] ?? item}</span>{item === value && <Check size={20} aria-hidden="true" />}</button>)}</div><div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setOpen(false)}>Done</button></div></Dialog>}
   </>;
 }
 const NumberField = SteppedSlider;
@@ -81,7 +82,7 @@ function LanguageField({ title, value, choices, onSave }: { title: string; value
   const label = displayName(value ?? '');
   return <>
     <button type="button" className="settings-choice-row" onClick={() => setOpen(true)}><span><strong>{title}</strong><span>{label}</span></span><ChevronRight size={17} /></button>
-    {open && <Dialog label={title} onClose={() => setOpen(false)} className="settings-choice-dialog"><h2>{title}</h2><div className="settings-dialog-options">{choices.map((choice, index) => <button type="button" className="settings-dialog-option" key={choice ?? `none-${index}`} onClick={() => { onSave(choice); setOpen(false); }}><span>{displayName(choice ?? '')}</span><span className={`settings-radio ${choice === value ? 'selected' : ''}`} aria-hidden="true" /></button>)}</div><div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setOpen(false)}>Done</button></div></Dialog>}
+    {open && <Dialog label={title} onClose={() => setOpen(false)} className="settings-choice-dialog"><h2>{title}</h2><div className="settings-dialog-options">{choices.map((choice, index) => <button type="button" role="radio" aria-checked={choice === value} className={`settings-dialog-option${choice === value ? ' selected' : ''}`} key={choice ?? `none-${index}`} onClick={() => { onSave(choice); setOpen(false); }}><span>{displayName(choice ?? '')}</span>{choice === value && <Check size={20} aria-hidden="true" />}</button>)}</div><div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setOpen(false)}>Done</button></div></Dialog>}
   </>;
 }
 function SettingCard({ icon: Icon, title, description, children, action }: { icon: typeof Film; title: string; description?: string; children: ReactNode; action?: ReactNode }) {
@@ -144,7 +145,7 @@ export function PlaybackSettingsPage() {
     </SettingCard>
     <SettingCard icon={Gauge} title="Stream auto-play">
       <Select title="Auto-play mode" value={s.streamAutoPlayMode} values={['MANUAL', 'FIRST_STREAM', 'REGEX_MATCH']} labels={['Manual selection', 'First available stream', 'Match a pattern']} onChange={(value) => set('streamAutoPlayMode', value)} />
-      {s.streamAutoPlayMode !== 'MANUAL' && <><Select title="Stream sources" value={s.streamAutoPlaySource} values={['ALL_SOURCES', 'INSTALLED_ADDONS_ONLY', 'ENABLED_PLUGINS_ONLY']} labels={['All sources', 'Installed add-ons', 'Enabled plugins']} onChange={(value) => set('streamAutoPlaySource', value)} /><Select title="Stream wait timeout" value={String(s.streamAutoPlayTimeoutSeconds)} values={timeoutValues.map(String)} labels={timeoutValues.map((value) => value === 2147483647 ? 'No timeout' : `${value} sec`)} onChange={(value) => set('streamAutoPlayTimeoutSeconds', Number(value))} /></>}
+      {s.streamAutoPlayMode !== 'MANUAL' && <><Select title="Stream sources" value={s.streamAutoPlaySource} values={['ALL_SOURCES', 'INSTALLED_ADDONS_ONLY', 'ENABLED_PLUGINS_ONLY']} labels={['All sources', 'Installed add-ons', 'Enabled plugins']} onChange={(value) => set('streamAutoPlaySource', value)} /><SteppedSlider title="Stream wait timeout" description="Wait time for addons before selecting." value={Math.max(0, timeoutValues.indexOf(s.streamAutoPlayTimeoutSeconds))} min={0} max={timeoutValues.length - 1} format={(index) => { const seconds = timeoutValues[index]; return seconds === 0 ? 'Instant' : seconds === 2147483647 ? 'Unlimited' : `${seconds}s`; }} onSave={(index) => set('streamAutoPlayTimeoutSeconds', timeoutValues[index])} /></>}
       {s.streamAutoPlayMode === 'REGEX_MATCH' && <TextSetting title="Match pattern" value={s.streamAutoPlayRegex} placeholder="720p|1080p" onSave={(value) => set('streamAutoPlayRegex', value)} />}
       {s.streamAutoPlayMode !== 'MANUAL' && <>
         <Toggle title="Fallback to next matching source on failure" description={s.streamAutoPlayFallbackBlockedByEngineSwitch ? 'Turn off auto-switch engine on playback error to use this.' : 'If the auto-selected source fails or does not start in time, quietly try the next matching sources.'} checked={s.streamAutoPlayFallbackOnFailure ?? false} disabled={s.streamAutoPlayFallbackBlockedByEngineSwitch} onChange={(value) => set('streamAutoPlayFallbackOnFailure', value)} />

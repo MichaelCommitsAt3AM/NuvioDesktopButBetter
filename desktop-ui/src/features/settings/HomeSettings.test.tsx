@@ -62,14 +62,13 @@ describe('Kotlin Home Layout parity', () => {
     fireEvent.keyDown(screen.getByLabelText('Reorder Popular movies'), { key: 'ArrowDown' });
     await waitFor(() => expect(state.update).toHaveBeenCalledWith('homePreferences.move', { key: 'Popular movies', targetKey: 'Popular series' }));
   });
-  it('drops dragged catalogs through Kotlin without exposing internal keys', async () => {
+  it('moves catalogs through Kotlin without exposing internal keys and never starts a native drag', async () => {
     page();
-    const dataTransfer = { setData: vi.fn(), effectAllowed: '' };
-    fireEvent.dragStart(screen.getByLabelText('Reorder Popular movies'), { dataTransfer });
-    const target = screen.getByRole('button', { name: /New releases Cinemeta/ }).closest('article')!;
-    fireEvent.dragOver(target); fireEvent.drop(target);
-    await waitFor(() => expect(state.update).toHaveBeenCalledWith('homePreferences.move', { key: 'Popular movies', targetKey: 'New releases' }));
-    expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', 'Popular movies');
+    const handle = screen.getByLabelText('Reorder Popular movies');
+    // Native HTML drag would fire pointercancel and end the pointer reorder.
+    expect(handle).toHaveAttribute('draggable', 'false');
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+    await waitFor(() => expect(state.update).toHaveBeenCalledWith('homePreferences.move', expect.objectContaining({ key: 'Popular movies' })));
   });
   it('shows the native pinned explanation and keeps collection names read-only', () => {
     page(); fireEvent.click(screen.getByLabelText('Pinned Pinned collection'));

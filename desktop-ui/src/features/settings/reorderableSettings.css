@@ -1,7 +1,7 @@
 /* Kotlin's 20/18dp tablet insets and 48dp handles at desktop density 1.08. */
-.settings-desktop .settings-reorder-list{padding:0!important;border:1px solid #ffffff08;border-radius:17.28px;background:var(--app-surface)}
+.settings-desktop .settings-reorder-list{padding:0!important;border:1px solid #ffffff08;border-radius:25.92px;background:var(--settings-surface,var(--app-surface))}.settings-desktop .settings-reorder-list>.settings-reorder-row:first-child{border-top-left-radius:25.92px;border-top-right-radius:25.92px}.settings-desktop .settings-reorder-list>.settings-reorder-row:last-child{border-bottom-left-radius:25.92px;border-bottom-right-radius:25.92px}.settings-desktop .settings-reorder-list>.settings-reorder-row.dragging{border-radius:25.92px}
 .settings-desktop .detail-sections-title{display:flex;align-items:center;justify-content:space-between}
-.settings-desktop .settings-reorder-row{display:block;width:100%;padding:0;position:relative;background:var(--app-surface);border:0;transition:box-shadow .15s,opacity .15s;touch-action:pan-y}
+.settings-desktop .settings-reorder-row{display:block;width:100%;padding:0;position:relative;background:var(--settings-surface,var(--app-surface));border:0;transition:box-shadow .15s,opacity .15s;touch-action:pan-y}
 .settings-desktop .settings-reorder-row+.settings-reorder-row:before{content:'';position:absolute;top:0;left:84.24px;right:0;border-top:1px solid #ffffff08}
 .settings-desktop .settings-reorder-row.dragging{box-shadow:0 4.32px 16px #0006;z-index:2;cursor:grabbing}
 .settings-desktop .settings-reorder-row.drop-target{box-shadow:inset 0 2px var(--app-accent)}

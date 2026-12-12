@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 function menu(onClose = vi.fn()) {
-  render(<MemoryRouter initialEntries={['/settings/appearance']}><Routes><Route path="/" element={<p>Home page</p>} /><Route path="/settings/appearance" element={<div><a className="nav-link">Settings</a><ProfileMenu onClose={onClose} /></div>} /><Route path="/profiles/new" element={<p>Create profile page</p>} /></Routes></MemoryRouter>);
+  render(<MemoryRouter initialEntries={['/settings/appearance']}><Routes><Route path="/" element={<p>Home page</p>} /><Route path="/settings/appearance" element={<div><a className="nav-link">Settings</a><ProfileMenu onClose={onClose} /></div>} /><Route path="/profiles/choose" element={<p>Profile picker page</p>} /></Routes></MemoryRouter>);
   return onClose;
 }
 it('uses a two-column avatar grid with an active badge and only Add Profile', () => {
@@ -48,14 +48,14 @@ it('switches a profile and requires PIN verification inside the popup for locked
   expect(bridge.select).toHaveBeenCalledWith(3, '0123');
   expect(screen.getByText('Home page')).toBeInTheDocument();
 });
-it('allows cancelling PIN entry and opens Add Profile after the closing transition', () => {
+it('allows cancelling PIN entry and opens the profile picker from Add Profile after the closing transition', () => {
   vi.useFakeTimers(); menu();
   fireEvent.click(screen.getByRole('menuitemradio', { name: 'test' }));
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Add Profile' }));
-  expect(screen.queryByText('Create profile page')).not.toBeInTheDocument();
+  expect(screen.queryByText('Profile picker page')).not.toBeInTheDocument();
   act(() => vi.advanceTimersByTime(160));
-  expect(screen.getByText('Create profile page')).toBeInTheDocument();
+  expect(screen.getByText('Profile picker page')).toBeInTheDocument();
 });
 
 it('returns Home only after profile selection succeeds', async () => {

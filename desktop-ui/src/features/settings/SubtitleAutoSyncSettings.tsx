@@ -1,5 +1,8 @@
 import type { SubtitleAutoSyncPreferences } from '../../generated/contract';
 
+// Kotlin AutoSyncPreferencesRepository.syncToleranceOptionsMs; the row cycles through them like Compose.
+const TOLERANCE_OPTIONS_MS = [0, 100, 200, 300, 400, 500];
+
 export function SubtitleAutoSyncSettings({ preferences, preferredLanguage, onChange }: {
   preferences: SubtitleAutoSyncPreferences;
   preferredLanguage: string;
@@ -14,11 +17,10 @@ export function SubtitleAutoSyncSettings({ preferences, preferredLanguage, onCha
       <div className="settings-control-row"><span className="settings-control-copy"><strong>Thorough subtitle search</strong><span>Keep searching for a stronger match. Turn off to stop at the first reliable match.</span></span>
         <label className="switch"><input aria-label="Thorough subtitle search" type="checkbox" checked={preferences.aggressiveMode} onChange={event => onChange('subtitleAutoSyncAggressiveMode', event.target.checked)} /><span /></label>
       </div>
-      <div className="settings-control-row"><label className="settings-control-copy" htmlFor="subtitle-sync-tolerance"><strong>Sync tolerance</strong><span>Keep original timing when the correction is within this tolerance.</span></label>
-        <select id="subtitle-sync-tolerance" aria-label="Sync tolerance" value={preferences.toleranceMs} onChange={event => onChange('subtitleAutoSyncToleranceMs', Number(event.target.value))}>
-          {[0, 100, 200, 300, 400, 500].map(value => <option key={value} value={value}>{value ? `${value} ms` : 'Off'}</option>)}
-        </select>
-      </div>
+      <button type="button" className="settings-control-row settings-cycle-row" aria-label="Auto Sync Tolerance" onClick={() => {
+        const index = TOLERANCE_OPTIONS_MS.indexOf(preferences.toleranceMs);
+        onChange('subtitleAutoSyncToleranceMs', TOLERANCE_OPTIONS_MS[(index + 1) % TOLERANCE_OPTIONS_MS.length]);
+      }}><span className="settings-control-copy"><strong>Auto Sync Tolerance: {preferences.toleranceMs > 0 ? `${preferences.toleranceMs} ms` : 'Off'}</strong><span>Keep the original subtitle timing when the sync would move it by no more than this. Click to change.</span></span></button>
     </>}
   </>;
 }

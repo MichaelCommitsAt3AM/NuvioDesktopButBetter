@@ -25,8 +25,9 @@ export function ReorderableSettingsRow({ rowKey, title, description, status, ena
       {onExpand ? <button type="button" className="settings-reorder-copy home-catalog-info" aria-expanded={expanded} onClick={onExpand}>{copy}</button> : <div className="settings-reorder-copy">{copy}</div>}
       <div className="settings-reorder-actions">
         <label className="switch"><input type="checkbox" aria-label={`Show ${title}`} checked={enabled} disabled={busy} onChange={event => onToggle(event.target.checked)} /><span /></label>
-        <button type="button" {...pointer?.handle} className="settings-reorder-handle" aria-label={`${pinned ? 'Pinned' : 'Reorder'} ${title}`} title={pinned ? 'Pinned' : 'Reorder (drag or use arrow keys)'} disabled={busy} draggable={!pinned && !busy} onClick={pinned ? onPinned : undefined} onDragStart={event => {
-          if (pinned || busy) { event.preventDefault(); return; }
+        <button type="button" {...pointer?.handle} className="settings-reorder-handle" aria-label={`${pinned ? 'Pinned' : 'Reorder'} ${title}`} title={pinned ? 'Pinned' : 'Reorder (drag or use arrow keys)'} disabled={busy} draggable={!pointer && !pinned && !busy} onClick={pinned ? onPinned : undefined} onDragStart={event => {
+          // Native drag would fire pointercancel and end a pointer reorder.
+          if (pointer || pinned || busy) { event.preventDefault(); return; }
           event.dataTransfer.setData('text/plain', rowKey); event.dataTransfer.effectAllowed = 'move'; drag.onDragStart();
         }} onDragEnd={drag.onDragEnd} onKeyDown={event => {
           if (pinned || busy || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;

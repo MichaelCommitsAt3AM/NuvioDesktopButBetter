@@ -2,11 +2,14 @@
 .shell .main-area:has(>.collection-management-page){zoom:1.08;padding:96px 16px 64px;--desktop-font-scale:1}
 .shell .main-area>.collection-management-page{max-width:none;margin:0;padding:10px 0 0;width:100%;display:flex;flex-direction:column;gap:12px}
 .collection-management-header{position:sticky;top:-1px;z-index:2;display:flex;align-items:center;gap:2px;padding-bottom:4px;background:var(--app-bg);min-height:52px}
+/* The scroller's 96px top padding sits above a sticky header, so scrolled rows showed through that strip.
+   Extend the header up through the padding and the page's 10px top gap, and stick it at the scroller's edge. */
+.shell .main-area>.collection-management-page>.collection-management-header{top:-96px;margin-top:-106px;padding-top:106px;box-sizing:content-box}
 .collection-management-header h1{flex:1;margin:0 0 0 10px;font-size:38px;line-height:42px;letter-spacing:-1.2px;font-weight:700}
 .collection-icon-button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;padding:0;border:0;border-radius:50%;background:none;color:var(--muted,#989da2);cursor:pointer;text-decoration:none}
 .collection-icon-button svg{width:24px;height:24px}.collection-icon-button:hover:not(:disabled){background:#ffffff14}.collection-icon-button:focus-visible{outline:2px solid var(--app-accent);outline-offset:-2px}.collection-icon-button:disabled{opacity:.38;cursor:default}
 .collection-management-header>a{color:var(--text)}
-.collection-management-surface{border-radius:24px;padding:18px;background:var(--app-surface);color:var(--text)}
+.collection-management-surface{border-radius:24px;padding:18px;background:var(--settings-surface,var(--app-surface));color:var(--text)}
 .collection-count{font-size:15px;line-height:22px;color:var(--muted,#989da2)}
 .collection-new-button{width:100%;height:52px;border-radius:16px;border:0;background:var(--app-accent);color:var(--on-accent,#111);font:inherit;font-size:16px;font-weight:600;cursor:pointer}.collection-new-button:disabled{opacity:.38;cursor:default}
 .collection-management-label{font-size:12px;line-height:14px;font-weight:700;color:var(--muted,#989da2);margin:0}

@@ -6,6 +6,7 @@ import { readListPosition, saveListPosition, scrollKey, useActiveProfileId } fro
 import { FullscreenButton } from '../../components/FullscreenButton';
 import { useTabActive, useTabActivated, useTabNavigationType } from '../../navigation/tabActivity';
 import './settingsParity.css';
+import './choiceDialog.css';
 
 export function settingsCategory(path: string, search = '') {
   if (path === '/settings') return new URLSearchParams(search).get('category') ?? 'general';

@@ -4,6 +4,15 @@ A detailed reference of everything this fork (`MichaelCommitsAt3AM/NuvioDesktopB
 compared to upstream [`NuvioMedia/NuvioDesktop`](https://github.com/NuvioMedia/NuvioDesktop).
 It's meant for maintainers. The user-facing summary belongs in `README.md`.
 
+### Buffering diagnostics in nuvio-player.log — 2026-12-12
+
+Added to investigate streams that stall mid-playback or take a long time to start. Everything goes to the local `nuvio-player.log`; only the stream host is logged, never the full URL.
+
+- **`PlaybackStallDiagnostics.kt`** (desktopMain), driven from `NativePlayerController.snapshot()` and `attachSource`. It reads mpv properties through the existing `stringProperty` JNI call, so no native rebuild is needed. It writes `player_source` (scheme, host, loopback, extension) when a stream attaches, and `player_net` every 10 s while playing. That line has the position, `demuxer-cache-duration`, `cache-speed`, the `demuxer-cache-state` node (`fw-bytes`, `raw-input-rate`, `eof`, `underrun`, `idle`), `stream-pos`/`file-size`, bitrates and dropped frames. After the first frame, a cache wait writes `player_stall_begin`, then `player_stall_progress` every 2 s and `player_stall_end` with the wait time. Position jumps over 3 s write `player_seek`.
+- **mpv messages** at info level and above are also written as `mpv_log` lines (`mpvPersistedLogLine`, URL-sanitized like `mpvDiagnosticLogLine`). That includes ffmpeg HTTP reconnects and TLS errors, which used to reach only the console logger.
+- **Known gap:** a wait that starts while mpv is still seeking, such as a hung byte-range request after skipping outside the buffer, is not counted as a stall. `player_net` still records it (`streamPos=-`, `fw-bytes` 0).
+- **First findings (TorBox through torrentio, Comet, MediaFusion and StremThru):** the stalls and slow starts were the debrid side going silent, not the player. Normal starts resolved the addon redirect in 1.8–4.9 s. Slow ones missed the 5 s warm-up budget, and mpv then re-requested the addon URL from scratch: 13–62 s to the first frame. A skip outside the buffer hung for 60 s until ffmpeg timed out, and the reconnect hung too.
+
 ### Faster Home hero after a profile switch, Add Profile opens the picker, Kotlin-style sync tolerance — 2026-12-11
 
 - **Home hero.** `HomeRepository.refresh` used to keep the hero empty until every hero-source catalog had finished its full fetch. On desktop that means all of `DESKTOP_HOME_CATALOG_PREVIEW_MAX_PAGES`, so the banner showed a skeleton long after the rows had painted (about 20 s on the Kids profile, against 3 s for the first row). A hero source now also counts as resolved once its first page has items. `publishCurrentState(keepPublishedHero = true)` keeps the chosen hero items for the rest of that request (tracked by `publishedHeroRequestKey`), so later pages don't reshuffle the banner. Settings changes still recompute it through `applyCurrentSettings`. Hero titles are now drawn from the first pages already loaded, not from every page. This is a change to the shared runtime, so the Compose app behaves the same way.

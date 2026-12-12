@@ -117,6 +117,7 @@ internal class NativePlayerController(
 
     @Volatile
     private var lastDiagnosticHeartbeatNanos: Long = 0L
+    private val stallDiagnostics = PlaybackStallDiagnostics()
 
     /** Guards against the native controls firing Back twice for one user close. */
     private val closeActionDispatched = AtomicBoolean(false)
@@ -182,6 +183,8 @@ internal class NativePlayerController(
 
             override fun onPlayerLog(prefix: String, level: Int, text: String) {
                 mpvDiagnosticLogLine(prefix, level, text)?.let { line -> log.w { line } }
+                // Buffering investigation: persist mpv's own network/cache messages (info and up).
+                mpvPersistedLogLine(prefix, level, text)?.let { line -> DesktopDiagnostics.record("mpv_log", line) }
                 errorLog.onLog(prefix, level, text)
             }
         }
@@ -291,6 +294,7 @@ internal class NativePlayerController(
             return
         }
         closeActionDispatched.set(false)
+        runCatching { stallDiagnostics.onSourceAttached(pending.sourceUrl) }
         DesktopDiagnostics.record(
             "player_attach_requested",
             "source=${pending.sourceUrl.toPlaybackLogKey()} initialPositionMs=${pending.initialPositionMs} " +
@@ -981,7 +985,18 @@ internal class NativePlayerController(
             playbackSpeed = NativePlayerBridge.speed(current),
             videoWidth = videoSize.width,
             videoHeight = videoSize.height,
-        ).also { snapshot -> recordHeartbeatIfDue(current, snapshot) }
+        ).also { snapshot ->
+            recordHeartbeatIfDue(current, snapshot)
+            runCatching {
+                stallDiagnostics.onSnapshot(
+                    readProperty = { name -> NativePlayerBridge.stringProperty(current, name) },
+                    isLoading = snapshot.isLoading,
+                    isEnded = snapshot.isEnded,
+                    positionMs = snapshot.positionMs,
+                    durationMs = snapshot.durationMs,
+                )
+            }
+        }
     }
 
     private fun recordHeartbeatIfDue(current: Long, snapshot: PlayerPlaybackSnapshot) {
